@@ -13,7 +13,7 @@
     <title>Live Reckoning: Moving to Observe, Observing to be Sure</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css" integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX" crossorigin="anonymous">
-    <link rel="stylesheet" href="styles.css?v=20261130-five-act">
+    <link rel="stylesheet" href="styles.css?v=20261130-timeline-2">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js" integrity="sha384-+7Keh381hSkXmXqnjC0JBM/kzsN6TFj+wMKychSLjTvJ8/0ElMde2uKl8i6p6Buj" crossorigin="anonymous"></script>
     <script defer src="math.js?v=20260914-katex-all-math"></script>
     <script src="motion-data.js" defer></script>
@@ -29,18 +29,25 @@
     <script src="riccati-explorer.js?v=20261130-drag-landmark-2" defer></script>
     <script src="optimization-view.js?v=20261130-axes" defer></script>
     <script src="monte-carlo-view.js?v=20261130-labels" defer></script>
+    <script src="reading-timeline.js?v=20261130-timeline-2" defer></script>
   </head>
   <body>
-    <header class="site-header">
-      <a class="author" href="#top" aria-label="Return to the top">Ryan Selesnik</a>
-      <nav aria-label="Project sections">
-        <a href="#viewpoint">Mechanism</a>
-        <a href="#observations">OpenVINS</a>
-        <a href="#riccati-story">How to move</a>
-        <a href="#experiment">Planner</a>
-        <a href="#results">Validation</a>
-      </nav>
-      <p>Imperial College London</p>
+    <header class="site-header" id="reading-timeline">
+      <div class="site-header-inner">
+        <a class="author" href="#top" aria-label="Return to the top">Live Reckoning</a>
+        <nav class="timeline-toc" aria-label="Reading timeline">
+          <span class="timeline-track" aria-hidden="true"></span>
+          <span class="timeline-fill" aria-hidden="true"></span>
+          <a href="#top" data-state="current" aria-current="location"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Overview</span></a>
+          <a href="#viewpoint" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Mechanism</span></a>
+          <a href="#observations" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">OpenVINS</span></a>
+          <a href="#riccati-story" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">How to move</span></a>
+          <a href="#experiment" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Planner</span></a>
+          <a href="#method" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Formulation</span></a>
+          <a href="#results" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Validation</span></a>
+        </nav>
+        <span class="timeline-counter" aria-hidden="true">1 / 7</span>
+      </div>
     </header>
 
     <main id="top">
@@ -432,21 +439,26 @@
         </div>
       </section>
 
-      <details class="formulation-story" id="method">
-        <summary class="formulation-heading">
-          <span><strong id="formulation-title">Mathematical formulation</strong></span>
-          <span class="summary-toggle"><span class="when-closed">Show full 18-state dynamics, optimisation programme, and constraints</span><span class="when-open">Hide formulation</span></span>
-        </summary>
+      <section class="formulation-story" id="method" aria-labelledby="formulation-title">
+        <div class="section-header-tufte formulation-top-header">
+          <header class="section-prose">
+            <h2 id="formulation-title">Mathematical formulation</h2>
+            <p>Each candidate path maps through five differentiable steps to a single uncertainty score. Terms are colour-coded across the pipeline: <span class="sym-key sym-blue">covariance</span>, <span class="sym-key sym-ochre">camera geometry</span>, and <span class="sym-key sym-green">motion budget</span>.</p>
+          </header>
+          <aside class="tufte-margin-note">
+            <p>Implemented in <code>trajectory.py</code>, <code>optimisation.py</code>, <code>belief.py</code>, and <code>run_landmark_experiment_simple.py</code>.</p>
+          </aside>
+        </div>
 
         <div class="formulation-chain" aria-label="Computation from trajectory to estimation objective">
           <article>
             <svg class="chain-glyph" viewBox="0 0 72 24" width="72" height="24" aria-hidden="true">
               <path d="M6 16 Q24 4 42 13 T66 8" fill="none" stroke="#182126" stroke-width="1.4"/>
-              <circle cx="6" cy="16" r="2" fill="#182126"/><circle cx="24" cy="9" r="2" fill="#426b78"/><circle cx="42" cy="13" r="2" fill="#426b78"/><circle cx="66" cy="8" r="2" fill="#182126"/>
+              <circle cx="6" cy="16" r="2" fill="#182126"/><circle cx="24" cy="9" r="2" fill="#438d69"/><circle cx="42" cy="13" r="2" fill="#438d69"/><circle cx="66" cy="8" r="2" fill="#182126"/>
             </svg>
-            <h3>plan</h3>
-            <p class="math-line" data-tex="inline">\mathbf X_k=(\mathbf p_k,\mathbf v_k,\mathbf a_k,\mathbf j_k,\psi_k,r_k)</p>
-            <p class="math-line" data-tex="inline">\mathbf U_k=(\mathbf s_k,\alpha_k)</p>
+            <h3>1 · Plan</h3>
+            <p class="math-line" data-tex="inline">\mathbf X_k=(\mathbf p,\mathbf v,\mathbf a,\mathbf j,\psi,r)_k</p>
+            <p class="math-line" data-tex="inline">\textcolor{#438d69}{\mathbf U_k=(\mathbf s_k,\alpha_k)}</p>
             <small>horizontal flat outputs</small>
           </article>
           <i aria-hidden="true">→</i>
@@ -457,7 +469,7 @@
               <path d="M28.5 6 L31 2.5 L34 5.5" fill="none" stroke="#426b78" stroke-width="1.2"/>
               <circle cx="20" cy="18" r="2" fill="#58636a"/><circle cx="50" cy="12" r="2" fill="#58636a"/>
             </svg>
-            <h3>lift</h3>
+            <h3>2 · Lift</h3>
             <p class="math-line" data-tex="inline">(\mathbf a,\mathbf j,\psi,r)\mapsto(\mathbf R_{WB},\mathbf f_B,\boldsymbol\omega_B)</p>
             <small>quadrotor differential flatness</small>
           </article>
@@ -468,8 +480,8 @@
               <line x1="26" y1="13" x2="38" y2="13" stroke="#58636a" stroke-width="1"/>
               <ellipse cx="52" cy="13" rx="14" ry="8" fill="rgba(66,107,120,0.12)" stroke="#426b78" stroke-width="1.4"/>
             </svg>
-            <h3>predict</h3>
-            <p class="math-line" data-tex="inline">\mathbf P^-=\mathbf F_d\mathbf P^+\mathbf F_d^\top+\mathbf Q_d</p>
+            <h3>3 · Predict</h3>
+            <p class="math-line" data-tex="inline">\textcolor{#426b78}{\mathbf P^-}=\mathbf F_d\textcolor{#426b78}{\mathbf P^+}\mathbf F_d^\top+\mathbf Q_d</p>
             <small>inertial error propagation</small>
           </article>
           <i aria-hidden="true">→</i>
@@ -480,8 +492,8 @@
               <ellipse cx="38" cy="13" rx="6" ry="4" fill="rgba(66,107,120,0.22)" stroke="#426b78" stroke-width="1.5"/>
               <circle cx="54" cy="4" r="2.2" fill="#98724b"/>
             </svg>
-            <h3>observe</h3>
-            <p class="math-line" data-tex="inline">\mathbf P^+=\mathbf P^- -\mathbf P^-\mathbf H^\top\mathbf S^{-1}\mathbf H\mathbf P^-</p>
+            <h3>4 · Observe</h3>
+            <p class="math-line" data-tex="inline">\textcolor{#426b78}{\mathbf P^+}=\textcolor{#426b78}{\mathbf P^-}-\textcolor{#426b78}{\mathbf P^-}\textcolor{#98724b}{\mathbf H^\top\mathbf S^{-1}\mathbf H}\textcolor{#426b78}{\mathbf P^-}</p>
             <small>one accepted camera update</small>
           </article>
           <i aria-hidden="true">→</i>
@@ -494,87 +506,73 @@
               <rect x="40" y="9" width="6" height="11" fill="#426b78"/>
               <rect x="50" y="14" width="6" height="6" fill="#426b78"/>
             </svg>
-            <h3>score</h3>
-            <p class="math-line" data-tex="inline">J_P=\sum_{k=1}^{50}(P_{xx,k}^+ + P_{yy,k}^+)</p>
-            <small>predicted horizontal MSE</small>
+            <h3>5 · Score</h3>
+            <p class="math-line" data-tex="inline">\textcolor{#426b78}{J_P}=\sum_{k=1}^{50}\textcolor{#426b78}{(P_{xx,k}^+ + P_{yy,k}^+)}</p>
+            <small>summed horizontal MSE</small>
           </article>
         </div>
 
-        <div class="formulation-grid">
-          <article class="formulation-panel formulation-dynamics">
-            <header><h3>Exact knot dynamics</h3><small data-tex="inline">h=0.1\,\mathrm{s}\;\cdot\;50\text{ intervals}\;\cdot\;z=1\,\mathrm{m}</small></header>
-            <div class="dynamics-equations">
-              <div>
-                <p data-tex="inline">\mathbf p_{k+1}=\mathbf p_k+h\mathbf v_k+\frac{h^2}{2}\mathbf a_k+\frac{h^3}{6}\mathbf j_k+\frac{h^4}{24}\mathbf s_k</p>
-                <p data-tex="inline">\mathbf v_{k+1}=\mathbf v_k+h\mathbf a_k+\frac{h^2}{2}\mathbf j_k+\frac{h^3}{6}\mathbf s_k</p>
-                <p data-tex="inline">\mathbf a_{k+1}=\mathbf a_k+h\mathbf j_k+\frac{h^2}{2}\mathbf s_k</p>
-                <p data-tex="inline">\mathbf j_{k+1}=\mathbf j_k+h\mathbf s_k</p>
-              </div>
-              <div>
-                <p data-tex="inline">\psi_{k+1}=\psi_k+hr_k+\frac{h^2}{2}\alpha_k</p>
-                <p data-tex="inline">r_{k+1}=r_k+h\alpha_k</p>
-                <p class="dynamics-note">Snap <span data-tex="inline">\mathbf s</span> and yaw acceleration <span data-tex="inline">\alpha</span> are constant inside each interval, so these discrete dynamics are exact.</p>
-              </div>
-            </div>
-          </article>
-
-          <article class="formulation-panel formulation-problem">
-            <header><h3>Estimation-aware trajectory optimisation</h3><small>nominal finite-horizon plan</small></header>
-            <div class="optimisation-programme" aria-label="Estimation-aware trajectory optimisation problem">
-              <div class="programme-tex" data-tex="display">
-\begin{aligned}
-\underset{\bar{\mathbf X},\,\bar{\mathbf U}}{\operatorname{minimise}}\quad
-& J_P\!\left(\bar{\mathbf X},\bar{\mathbf U}\right) \\[0.45em]
-\text{subject to}\quad
-& \bar{\mathbf x}_0=\hat{\mathbf x}_0,
-\qquad \bar{\mathbf x}_N=\mathbf x_{\mathrm{goal}}, \\
-& \bar{\mathbf x}_{k+1}
-=f_d\!\left(\bar{\mathbf x}_k,\bar{\mathbf u}_k\right),
-\qquad k=0,\ldots,N-1, \\
-& \mathbf g\!\left(\bar{\mathbf x}_k,\bar{\mathbf u}_k\right)\leq\mathbf 0, \\
-& J_{\mathrm{motion}}\!\left(\bar{\mathbf X},\bar{\mathbf U}\right)
-\leq(1+\varepsilon)J_{\mathrm{motion}}^\star .
-\end{aligned}
-              </div>
-            </div>
-            <div class="programme-definitions">
-              <p><span>uncertainty</span><span data-tex="inline">J_P=\sum_{k=1}^{N}\operatorname{tr}(\mathbf C_p\mathbf P_k^+\mathbf C_p^\top)</span></p>
-              <p><span>motion</span><span data-tex="inline">J_{\mathrm{motion}}=h\sum_{k=0}^{N-1}(\lVert\mathbf s_k\rVert^2+0.1\alpha_k^2)</span></p>
-              <p><span>reference</span><span data-tex="inline">J_{\mathrm{motion}}^\star</span> is the minimum feasible motion cost solved first</p>
-            </div>
-            <p class="formulation-explainer">The nominal plan begins at <span data-tex="inline">\hat{\mathbf x}_0</span>; <span data-tex="inline">\mathbf g</span> collects derivative and camera FOV bounds; <span data-tex="inline">\varepsilon</span> sets a relative motion budget without arbitrary objective weights.</p>
-          </article>
-
-          <article class="formulation-panel formulation-constraints">
-            <header><h3>Enforced constraints</h3><small>componentwise at shooting knots</small></header>
-            <dl>
-              <div><dt>boundary</dt><dd><span data-tex="inline">(0,0)\rightarrow(10,0)\,\mathrm m</span>; start and finish at rest</dd></div>
-              <div><dt>translation</dt><dd data-tex="inline">\lvert\mathbf v\rvert\leq5\,\mathrm{m\,s^{-1}},\quad\lvert\mathbf a\rvert\leq3\,\mathrm{m\,s^{-2}},\quad\lvert\mathbf j\rvert\leq4\,\mathrm{m\,s^{-3}}</dd></div>
-              <div><dt>heading</dt><dd data-tex="inline">\lvert\psi\rvert\leq45^\circ,\quad\lvert r\rvert\leq60^\circ\,\mathrm{s^{-1}},\quad\lvert\alpha\rvert\leq20^\circ\,\mathrm{s^{-2}}</dd></div>
-              <div><dt>camera</dt><dd data-tex="inline">Z_C\geq0.1\,\mathrm m,\quad1\leq u\leq639,\quad1\leq v\leq479\;\mathrm{px}</dd></div>
-            </dl>
-            <p class="constraint-note">Not directly constrained: snap, rotor thrust, body torque, actuator dynamics, or tracking error.</p>
-          </article>
-
-          <article class="formulation-panel formulation-belief">
-            <header><h3>Belief-model assumptions</h3><small>18-state covariance for one landmark</small></header>
-            <dl>
-              <div><dt>state error</dt><dd data-tex="inline">\delta\mathbf p,\;\delta\mathbf v,\;\delta\boldsymbol\theta,\;\delta\mathbf b_a,\;\delta\mathbf b_g,\;\delta\boldsymbol\ell</dd></div>
-              <div><dt>timing</dt><dd>midpoint inertial linearisation and one correction every <span data-tex="inline">0.1\,\mathrm s</span></dd></div>
-              <div><dt>measurement</dt><dd>calibrated <span data-tex="inline">640\times480</span> pinhole camera; <span data-tex="inline">\sigma=1\,\mathrm{px}</span></dd></div>
-              <div><dt>future data</dt><dd>zero-innovation MLO; the supplied landmark is accepted at every epoch</dd></div>
-            </dl>
-            <div class="belief-identities">
-              <p data-tex="inline">\delta\dot{\mathbf x}_I=\mathbf F_c\delta\mathbf x_I+\mathbf G\mathbf n</p>
-              <p data-tex="inline">\mathbf F_d\approx\mathbf I+\mathbf A+\tfrac12\mathbf A^2,\qquad\mathbf A=\mathbf F_ch,\qquad\mathbf Q_d\approx\bar{\mathbf Q}h</p>
-              <p data-tex="inline">\mathbf p_\ell^C=\mathbf R_{CB}\mathbf R_{WB}^\top(\boldsymbol\ell^W-\mathbf p_{WB}^W)+\mathbf t_{CB},\qquad\mathbf z=\pi(\mathbf p_\ell^C)</p>
-            </div>
-            <p class="constraint-note">The optimiser predicts covariance. It does not model feature discovery, association, rejection, or OpenVINS internally.</p>
-          </article>
+        <div class="programme-annotated" aria-label="Estimation-aware trajectory optimisation problem">
+          <div class="programme-row programme-row-obj">
+            <div class="prog-role">minimise</div>
+            <div class="prog-math" data-tex="inline">\displaystyle \min_{\bar{\mathbf X},\,\bar{\mathbf U}}\;\; \textcolor{#426b78}{J_P(\bar{\mathbf X},\bar{\mathbf U})} \;=\; \sum_{k=1}^{N}\operatorname{tr}\!\big(\mathbf C_p\,\textcolor{#426b78}{\mathbf P_k^+}\,\mathbf C_p^\top\big)</div>
+            <div class="prog-gloss">Total predicted horizontal position variance over the 5 s horizon.</div>
+          </div>
+          <div class="programme-row">
+            <div class="prog-role">boundary</div>
+            <div class="prog-math" data-tex="inline">\bar{\mathbf x}_0 = \hat{\mathbf x}_0, \qquad \bar{\mathbf x}_N = \mathbf x_{\mathrm{goal}}</div>
+            <div class="prog-gloss">Begin at current estimate <span data-tex="inline">(0,0)\,\mathrm m</span> and arrive at <span data-tex="inline">(10,0)\,\mathrm m</span> at rest.</div>
+          </div>
+          <div class="programme-row">
+            <div class="prog-role">dynamics</div>
+            <div class="prog-math" data-tex="inline">\bar{\mathbf x}_{k+1} = f_d(\bar{\mathbf x}_k,\,\textcolor{#438d69}{\bar{\mathbf u}_k}), \qquad k = 0,\ldots,N{-}1</div>
+            <div class="prog-gloss">Exact piecewise-constant snap &amp; yaw-accel step (<span data-tex="inline">h=0.1\,\mathrm s,\;N=50</span>).</div>
+          </div>
+          <div class="programme-row">
+            <div class="prog-role">feasibility</div>
+            <div class="prog-math" data-tex="inline">\mathbf g(\bar{\mathbf x}_k,\,\textcolor{#438d69}{\bar{\mathbf u}_k}) \leq \mathbf 0</div>
+            <div class="prog-gloss">Knotwise velocity, acceleration, jerk, yaw, and <span class="sym-ochre">camera FOV</span> limits.</div>
+          </div>
+          <div class="programme-row">
+            <div class="prog-role">budget</div>
+            <div class="prog-math" data-tex="inline">\textcolor{#438d69}{J_{\mathrm{motion}}(\bar{\mathbf X},\bar{\mathbf U})} \;\leq\; (1+\textcolor{#438d69}{\varepsilon})\,\textcolor{#438d69}{J_{\mathrm{motion}}^\star}</div>
+            <div class="prog-gloss">Cap extra control cost at <span data-tex="inline">\textcolor{#438d69}{\varepsilon}</span> above minimum-motion <span data-tex="inline">\textcolor{#438d69}{J_{\mathrm{motion}}^\star}</span>—no weights.</div>
+          </div>
         </div>
 
-        <p class="formulation-source">Implemented in <code>trajectory.py</code>, <code>optimisation.py</code>, <code>belief.py</code>, and <code>run_landmark_experiment_simple.py</code>.</p>
-      </details>
+        <div class="formulation-compact-grid">
+          <article class="formulation-panel">
+            <header><h3>Exact knot dynamics</h3><small data-tex="inline">h=0.1\,\mathrm s \cdot z=1\,\mathrm m</small></header>
+            <div class="compact-math-stack">
+              <p data-tex="inline">\mathbf p_{k+1}=\mathbf p_k+h\mathbf v_k+\tfrac{h^2}{2}\mathbf a_k+\tfrac{h^3}{6}\mathbf j_k+\tfrac{h^4}{24}\textcolor{#438d69}{\mathbf s_k}</p>
+              <p data-tex="inline">\mathbf v_{k+1}=\mathbf v_k+h\mathbf a_k+\tfrac{h^2}{2}\mathbf j_k+\tfrac{h^3}{6}\textcolor{#438d69}{\mathbf s_k}</p>
+              <p data-tex="inline">\mathbf a_{k+1}=\mathbf a_k+h\mathbf j_k+\tfrac{h^2}{2}\textcolor{#438d69}{\mathbf s_k},\quad \mathbf j_{k+1}=\mathbf j_k+h\textcolor{#438d69}{\mathbf s_k}</p>
+              <p data-tex="inline">\psi_{k+1}=\psi_k+hr_k+\tfrac{h^2}{2}\textcolor{#438d69}{\alpha_k},\quad r_{k+1}=r_k+h\textcolor{#438d69}{\alpha_k}</p>
+              <p data-tex="inline">\textcolor{#438d69}{J_{\mathrm{motion}}}=h\sum_{k=0}^{N-1}\big(\lVert\textcolor{#438d69}{\mathbf s_k}\rVert^2+0.1\textcolor{#438d69}{\alpha_k}^2\big)</p>
+            </div>
+          </article>
+
+          <article class="formulation-panel">
+            <header><h3>Enforced bounds</h3><small>componentwise at shooting knots</small></header>
+            <dl>
+              <div><dt>translation</dt><dd data-tex="inline">\lvert\mathbf v\rvert\leq5\,\mathrm{m\,s^{-1}},\;\lvert\mathbf a\rvert\leq3\,\mathrm{m\,s^{-2}},\;\lvert\mathbf j\rvert\leq4\,\mathrm{m\,s^{-3}}</dd></div>
+              <div><dt>heading</dt><dd data-tex="inline">\lvert\psi\rvert\leq45^\circ,\;\lvert r\rvert\leq60^\circ\,\mathrm{s^{-1}},\;\lvert\alpha\rvert\leq20^\circ\,\mathrm{s^{-2}}</dd></div>
+              <div><dt>camera FOV</dt><dd data-tex="inline">\textcolor{#98724b}{Z_C\geq0.1\,\mathrm m,\;1\leq u\leq639,\;1\leq v\leq479\;\mathrm{px}}</dd></div>
+            </dl>
+            <p class="constraint-note">Unconstrained: snap, rotor thrust, body torque, actuator dynamics, tracking error.</p>
+          </article>
+
+          <article class="formulation-panel">
+            <header><h3>18-state belief model</h3><small>midpoint EKF · zero-innovation MLO</small></header>
+            <dl>
+              <div><dt>error state</dt><dd data-tex="inline">\textcolor{#426b78}{\delta\mathbf p,\;\delta\mathbf v,\;\delta\boldsymbol\theta,\;\delta\mathbf b_a,\;\delta\mathbf b_g,\;\delta\boldsymbol\ell}</dd></div>
+              <div><dt>propagation</dt><dd data-tex="inline">\mathbf F_d\approx\mathbf I+\mathbf A+\tfrac12\mathbf A^2\;(\mathbf A=\mathbf F_ch),\;\mathbf Q_d\approx\bar{\mathbf Q}h</dd></div>
+              <div><dt>projection</dt><dd data-tex="inline">\textcolor{#98724b}{\mathbf p_\ell^C=\mathbf R_{CB}\mathbf R_{WB}^\top(\boldsymbol\ell^W-\mathbf p_{WB}^W)+\mathbf t_{CB},\;\mathbf z=\pi(\mathbf p_\ell^C)}</dd></div>
+            </dl>
+            <p class="constraint-note">Calibrated <span data-tex="inline">640\times480</span> pinhole (<span data-tex="inline">\sigma=1\,\mathrm{px}</span>); one known landmark accepted every <span data-tex="inline">0.1\,\mathrm s</span>.</p>
+          </article>
+        </div>
+      </section>
 
       <!-- ACT 4: MONTE CARLO VALIDATION & CODE -->
       <section class="validation-story" id="results" aria-labelledby="validation-title">
