@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A scroll-led prototype explaining motion-dependent observability in visual-inertial navigation.">
+    <title>Live Reckoning — explorable prototype</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="explorable-prototype.css">
+    <script src="explorable-prototype.js" defer></script>
+  </head>
+  <body>
+    <header class="prototype-header">
+      <a href="#opening">Live Reckoning</a>
+      <span>Explorable prototype</span>
+      <a href="index.html">Current project page</a>
+    </header>
+
+    <main>
+      <section class="scrolly" aria-label="Visual-inertial observability explainer">
+        <div class="visual-column">
+          <figure class="world-figure">
+            <div class="figure-heading">
+              <span id="figure-kicker">Motion changes the measurement</span>
+              <span id="figure-status">A camera and IMU moving through one world</span>
+            </div>
+
+            <svg id="vins-world" viewBox="0 0 900 620" role="img" aria-labelledby="world-title world-description">
+              <title id="world-title">Interactive visual-inertial observability diagram</title>
+              <desc id="world-description">A vehicle trajectory, inertial estimate, camera viewing rays, landmarks and uncertainty change as the explainer advances.</desc>
+              <defs>
+                <pattern id="plot-grid" width="54" height="54" patternUnits="userSpaceOnUse">
+                  <path d="M54 0H0V54" fill="none" stroke="currentColor" stroke-width="1" />
+                </pattern>
+                <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0L10 5L0 10Z" fill="currentColor" />
+                </marker>
+                <filter id="soft-glow" x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur stdDeviation="5" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+              </defs>
+
+              <rect class="world-grid" x="24" y="24" width="852" height="572" rx="18" />
+              <g class="axis-labels" aria-hidden="true">
+                <text x="53" y="67">world frame</text>
+                <path d="M54 545H130M54 545V469" />
+                <text x="139" y="550">x</text>
+                <text x="47" y="458">y</text>
+              </g>
+
+              <g id="landmarks" class="landmarks" aria-label="Visual landmarks"></g>
+              <g id="view-rays" class="view-rays" aria-hidden="true"></g>
+              <path id="planned-path" class="planned-path" />
+              <path id="estimated-path" class="estimated-path" />
+              <ellipse id="uncertainty" class="uncertainty" />
+
+              <g id="vehicle" class="vehicle" aria-label="Camera and IMU body">
+                <circle class="vehicle-ring" r="23" />
+                <path class="vehicle-axis axis-x" d="M0 0H47" />
+                <path class="vehicle-axis axis-y" d="M0 0V-47" />
+                <circle r="6" />
+                <text x="53" y="6">x<tspan dy="5" font-size="12">B</tspan></text>
+                <text x="-10" y="-55">y<tspan dy="5" font-size="12">B</tspan></text>
+              </g>
+
+              <g id="estimate" class="estimate" aria-label="Estimated position">
+                <circle r="8" />
+                <text x="14" y="-13">estimate</text>
+              </g>
+
+              <g id="image-plane" class="image-plane" aria-label="Camera image plane">
+                <text x="713" y="78">camera image</text>
+                <rect x="711" y="94" width="128" height="208" rx="8" />
+                <path d="M775 94V302M711 198H839" />
+                <g id="image-points"></g>
+                <text class="image-caption" x="775" y="326" text-anchor="middle">bearings, not depths</text>
+              </g>
+
+              <g class="readout" transform="translate(627 408)">
+                <text class="readout-label" x="0" y="0">Viewpoint diversity</text>
+                <text id="diversity-value" class="readout-value" x="212" y="0" text-anchor="end">42%</text>
+                <rect x="0" y="18" width="212" height="8" rx="4" />
+                <rect id="diversity-bar" class="readout-fill diversity-fill" x="0" y="18" width="89" height="8" rx="4" />
+
+                <text class="readout-label" x="0" y="72">Relative uncertainty</text>
+                <text id="uncertainty-value" class="readout-value" x="212" y="72" text-anchor="end">74%</text>
+                <rect x="0" y="90" width="212" height="8" rx="4" />
+                <rect id="uncertainty-bar" class="readout-fill uncertainty-fill" x="0" y="90" width="157" height="8" rx="4" />
+              </g>
+            </svg>
+
+            <div class="motion-control">
+              <label for="excitation">
+                <span>Lateral excitation</span>
+                <output id="excitation-output" for="excitation">35%</output>
+              </label>
+              <input id="excitation" type="range" min="0" max="100" value="35" step="1">
+              <div class="range-ends"><span>straight</span><span>more varied viewpoints</span></div>
+            </div>
+            <figcaption>Schematic geometry for explanation. Experimental evidence appears after the walkthrough.</figcaption>
+          </figure>
+        </div>
+
+        <div class="story-column">
+          <article class="story-step opening" id="opening" data-stage="opening">
+            <p class="prototype-note">A proposed opening chapter</p>
+            <h1>A path changes what can be known.</h1>
+            <p class="lead">Visual–inertial navigation estimates motion from an IMU and a camera. Change the motion and both sensors receive different information.</p>
+            <a class="continue-link" href="#imu">Build the idea</a>
+          </article>
+
+          <article class="story-step" id="imu" data-stage="imu">
+            <p class="step-count">First</p>
+            <h2>The IMU carries the estimate forward.</h2>
+            <p>Acceleration and angular velocity update the vehicle state at high rate.</p>
+            <p>But every integration also carries bias and noise forward. Without another observation, uncertainty accumulates.</p>
+          </article>
+
+          <article class="story-step" id="camera" data-stage="camera">
+            <p class="step-count">Then</p>
+            <h2>The camera adds directions.</h2>
+            <p>A tracked feature identifies a ray through the camera. One image alone does not reveal where the feature lies along that ray.</p>
+            <p>As the camera moves, the feature’s changing image position can constrain the hidden geometry.</p>
+          </article>
+
+          <article class="story-step" id="observability" data-stage="observability">
+            <p class="step-count">The catch</p>
+            <h2>Not every path separates the possibilities equally.</h2>
+            <p>Restricted motion can produce similar measurements from different states. The estimator then has weak evidence for choosing between them.</p>
+            <p>This is the practical face of observability: do different hidden states look different over time?</p>
+          </article>
+
+          <article class="story-step interactive-step" id="motion" data-stage="motion">
+            <p class="step-count">Try it</p>
+            <h2>Move differently. See differently.</h2>
+            <p>Increase lateral excitation beneath the diagram. The camera collects more varied bearings and the schematic uncertainty contracts.</p>
+            <p class="qualification">More motion is not automatically better. Useful motion must improve measurement geometry without violating the vehicle’s task or limits.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="evidence" aria-labelledby="evidence-title">
+        <div class="evidence-intro">
+          <p>What happened in the recorded study?</p>
+          <h2 id="evidence-title">The effect survived the estimator.</h2>
+          <p>Four prescribed trajectories were evaluated in OpenVINS. In the primary monocular condition, 3D oscillation produced substantially lower position error than nominal cruise.</p>
+        </div>
+        <div class="headline-number">
+          <strong>72.8%</strong>
+          <span>lower mean position error</span>
+        </div>
+        <div class="evidence-comparison" aria-label="Mean position error comparison">
+          <div class="comparison-row">
+            <div><span>Nominal cruise</span><strong>0.6712 m</strong></div>
+            <div class="comparison-track"><i style="--value: 100%"></i></div>
+          </div>
+          <div class="comparison-row">
+            <div><span>3D oscillation</span><strong>0.1828 m</strong></div>
+            <div class="comparison-track"><i class="better" style="--value: 27.2%"></i></div>
+          </div>
+          <p>20 paired monocular simulations. Conditional experimental result—not a universal VINS guarantee.</p>
+        </div>
+      </section>
+
+      <section class="next-step">
+        <p>The full project continues from mechanism to planner, saved experiments and validation.</p>
+        <div>
+          <a class="primary-link" href="index.html">Open the full project</a>
+          <a href="https://github.com/RyanSelesnik/Live-Reckoning-Code">Inspect the research code</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Ryan Selesnik · Imperial College London</span>
+      <span>Separate prototype—existing page unchanged</span>
+    </footer>
+  </body>
+</html>

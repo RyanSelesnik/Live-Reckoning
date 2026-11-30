@@ -2128,3 +2128,337 @@ h1 {
     text-align: left;
   }
 }
+
+/* Guided explainer: a narrow reading spine with wide evidence. */
+body {
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.story-step {
+  margin: 0 0 0.65rem;
+  color: var(--blue);
+  font: 600 0.875rem/1.2 Inter, ui-sans-serif, sans-serif;
+}
+
+.project-summary > header .story-step {
+  margin-bottom: 0.65rem;
+  color: var(--blue);
+  font: 600 0.875rem/1.2 Inter, ui-sans-serif, sans-serif;
+}
+
+.site-header .author,
+.site-header p,
+.hero-supervisor,
+.hero-byline,
+.headline-result dt,
+.hero-links a {
+  font-size: 0.875rem;
+}
+
+.project-summary,
+.gps-denied,
+.sensing-story,
+.feature-study,
+.report-results,
+.optimizer-story,
+.formulation-story,
+.validation-story,
+.project-close,
+.citation-section {
+  width: min(1280px, calc(100% - 64px));
+}
+
+.project-summary,
+.gps-denied,
+.sensing-story,
+.feature-study,
+.report-results,
+.optimizer-story {
+  margin-top: clamp(4.5rem, 8vw, 7rem);
+}
+
+.project-summary {
+  padding-bottom: 0;
+}
+
+.project-summary > header {
+  margin-bottom: 1.4rem;
+}
+
+.project-summary > header h2,
+.story-heading h2,
+.gps-denied-copy h2,
+.feature-study-heading h2,
+.report-results h2,
+.optimizer-heading h2,
+.validation-heading h2 {
+  max-width: 16ch;
+  font: 400 clamp(2.4rem, 4.4vw, 4rem)/1.02 "Latin Modern Roman", Georgia, serif;
+}
+
+.project-summary > header p:last-child,
+.story-heading > p:last-child,
+.gps-denied-copy > p:last-child,
+.feature-study-heading > p,
+.report-results > header > p:last-child,
+.optimizer-heading > p,
+.validation-heading > p {
+  max-width: 38rem;
+  color: var(--muted);
+  font: 400 1.125rem/1.55 Inter, ui-sans-serif, sans-serif;
+}
+
+.hero-copy .hero-deck,
+.hero-chase .chase-heading p,
+.hero-description {
+  font-size: 1.125rem;
+}
+
+.hero-chase .chase-qualification,
+.headline-result dd,
+.site-header nav a {
+  font-size: 0.9rem;
+}
+
+.story-thesis {
+  max-width: 48rem;
+  margin: 0;
+  color: var(--ink);
+  font: 400 clamp(1.35rem, 2vw, 1.8rem)/1.4 "Latin Modern Roman", Georgia, serif;
+}
+
+.research-details,
+.result-details,
+.project-close details {
+  margin-top: 2rem;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.research-details summary,
+.result-details summary,
+.project-close details summary,
+.evidence-summary summary {
+  padding: 1rem 0;
+  color: var(--ink);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.research-details[open] summary,
+.result-details[open] summary,
+.project-close details[open] summary,
+.evidence-summary[open] summary {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.research-details .project-summary-body,
+.result-details .report-result-grid {
+  padding: 1.5rem 0 2rem;
+}
+
+.abstract-copy p,
+.contribution-list li,
+.report-results table,
+.project-close li,
+.citation-section p {
+  font-size: 0.9rem;
+}
+
+.sensing-story {
+  margin-right: auto;
+  margin-left: auto;
+  padding-top: 2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.story-heading,
+.feature-study-heading,
+.optimizer-heading,
+.validation-heading,
+.report-results > header {
+  display: grid;
+  grid-template-columns: minmax(18rem, 0.9fr) minmax(20rem, 1.1fr);
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: end;
+  padding: 0 0 2.5rem;
+}
+
+.story-heading h2,
+.story-heading p {
+  margin-top: 0;
+}
+
+.sensing-story .diagram-frame {
+  border-top-color: var(--ink);
+}
+
+.gps-denied {
+  grid-template-columns: minmax(18rem, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(2rem, 6vw, 6rem);
+}
+
+.gps-denied-copy > p:last-child {
+  margin-top: 1.2rem;
+}
+
+.dead-reckoning-controls button,
+.dead-reckoning-status,
+.feature-columns,
+.feature-row header p,
+.feature-method-note,
+.chase-case header p,
+.chase-error,
+.chase-key,
+.optimizer-settings,
+.optimizer-control,
+.optimizer-panel figcaption small,
+.optimizer-panel figcaption strong,
+.optimizer-note,
+.validation-note,
+.site-footer {
+  font-size: max(0.78rem, 14px);
+}
+
+.dead-reckoning-start text,
+.dead-reckoning-true text,
+.dead-reckoning-estimate text,
+.dead-reckoning-time-label,
+.optimizer-tick,
+.optimizer-axis,
+.optimizer-direct-label {
+  font-size: 14px;
+}
+
+.feature-study,
+.optimizer-story {
+  padding-bottom: clamp(4.5rem, 7vw, 6rem);
+}
+
+.result-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: center;
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) 0;
+}
+
+.result-comparison p {
+  margin: 0;
+}
+
+.result-comparison span {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.result-comparison strong {
+  display: block;
+  color: var(--ink);
+  font: 400 clamp(2.2rem, 5vw, 4.5rem)/1 "Latin Modern Roman", Georgia, serif;
+}
+
+.result-comparison p:last-child strong {
+  color: var(--blue);
+}
+
+.result-comparison i {
+  color: var(--construction);
+  font: normal 2rem/1 "Latin Modern Roman", Georgia, serif;
+}
+
+.formulation-story {
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.formulation-story > summary.formulation-heading {
+  display: grid;
+  grid-template-columns: minmax(18rem, 1fr) auto;
+  gap: 2rem;
+  align-items: center;
+  margin: 0;
+  padding: 1.4rem 0;
+  cursor: pointer;
+}
+
+.formulation-heading strong {
+  display: block;
+  font: 400 clamp(1.5rem, 2.5vw, 2.2rem)/1.1 "Latin Modern Roman", Georgia, serif;
+}
+
+.formulation-heading > span:last-child {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.formulation-story[open] > summary {
+  margin-bottom: 2.4rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.validation-story {
+  margin-top: clamp(4.5rem, 8vw, 7rem);
+  padding-top: 2rem;
+}
+
+.evidence-summary {
+  display: block;
+  margin-top: 2.5rem;
+}
+
+.evidence-summary summary {
+  font-family: "Latin Modern Roman", Georgia, serif;
+  font-size: 1.2rem;
+}
+
+.evidence-summary dl {
+  padding-top: 1rem;
+}
+
+.project-close details {
+  margin-top: 0;
+}
+
+@media (max-width: 780px) {
+  .project-summary,
+  .gps-denied,
+  .sensing-story,
+  .feature-study,
+  .report-results,
+  .optimizer-story,
+  .formulation-story,
+  .validation-story,
+  .project-close,
+  .citation-section {
+    width: min(100% - 32px, 1280px);
+  }
+
+  .project-summary > header,
+  .story-heading,
+  .gps-denied,
+  .feature-study-heading,
+  .report-results > header,
+  .optimizer-heading,
+  .validation-heading,
+  .formulation-story > summary.formulation-heading {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .result-comparison {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .result-comparison i {
+    transform: rotate(90deg);
+    transform-origin: left center;
+  }
+}

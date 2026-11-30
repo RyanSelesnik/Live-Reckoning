@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Live Reckoning — interactive essay prototype</title>
+  <link rel="stylesheet" href="story-prototype.css">
+  <script src="motion-data.js" defer></script>
+  <script src="chase-data.js" defer></script>
+  <script src="vendor/three.min.js" defer></script>
+  <script src="chase-view.js" defer></script>
+  <script src="story-prototype.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Prototype navigation">
+    <span>Live Reckoning</span>
+    <a href="index.html">Current project page</a>
+  </nav>
+
+  <main>
+    <header class="opening">
+      <div class="opening-copy">
+        <div>
+          <p class="prototype-note">An interactive essay prototype</p>
+          <h1>What can a moving camera know?</h1>
+        </div>
+      </div>
+      <div class="opening-view" aria-labelledby="opening-view-title">
+        <div class="opening-view-heading">
+          <span id="opening-view-title">One recorded run · two ways of moving</span>
+          <span>OpenVINS, seed 00</span>
+        </div>
+        <div class="chase-grid">
+          <div class="chase-case" data-chase="straight">
+            <div class="chase-case-heading"><strong>Nominal cruise</strong><span>straight-flight reference</span></div>
+            <div class="chase-viewport"><canvas role="img" aria-label="Recorded OpenVINS follow view for nominal cruise, showing truth, estimate, landmarks, and 95 percent position covariance"></canvas><span class="chase-error"></span></div>
+          </div>
+          <div class="chase-case" data-chase="weave_3d">
+            <div class="chase-case-heading"><strong>3D oscillation</strong><span>oscillatory condition</span></div>
+            <div class="chase-viewport"><canvas role="img" aria-label="Recorded OpenVINS follow view for 3D oscillation, showing truth, estimate, landmarks, and 95 percent position covariance"></canvas><span class="chase-error"></span></div>
+          </div>
+        </div>
+        <div class="opening-view-controls">
+          <button id="feature-play" type="button" aria-label="Play recorded run">Play</button>
+          <label for="feature-time">Scrub the run</label>
+          <input id="feature-time" type="range" min="8" max="41.3" step="0.01" value="17" aria-label="Playback time">
+          <output id="feature-clock" for="feature-time">17.0 s</output>
+        </div>
+        <p class="opening-view-caption"><span class="truth-key"></span>Truth <span class="estimate-key"></span>OpenVINS estimate <span class="covariance-key"></span>95% position covariance <span class="landmark-key"></span>visible landmarks</p>
+      </div>
+      <p class="opening-intro essay-width">Visual–inertial navigation (VINS) estimates motion from an IMU and camera images. Neither sensor reports position directly. What the pair can infer depends on how the vehicle moves and what the camera sees.</p>
+    </header>
+
+    <article>
+      <section id="drift" aria-labelledby="drift-title">
+        <div class="essay-width prose">
+          <h2 id="drift-title">The IMU predicts the next position.</h2>
+          <p>The gyroscope measures angular rate; the accelerometer measures specific force. Given an initial pose and velocity, VINS integrates those measurements to predict its next state. Small errors and sensor biases accumulate during this prediction.</p>
+          <p>Advance the measurements to see why an inertial-only estimate drifts.</p>
+        </div>
+
+        <figure class="demo" aria-labelledby="drift-demo-title">
+          <div class="demo-heading"><span id="drift-demo-title">The growing gap</span><span>Illustrative model</span></div>
+          <div class="diagram-scroller">
+          <svg id="drift-demo" viewBox="0 0 960 385" role="img" aria-labelledby="drift-svg-title drift-svg-desc">
+            <title id="drift-svg-title">Actual and inertial-only estimated paths</title>
+            <desc id="drift-svg-desc">As measurements advance, the estimated path diverges from the actual path and its uncertainty region widens.</desc>
+            <defs>
+              <pattern id="drift-grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="#e9eff0" stroke-width="1" /></pattern>
+            </defs>
+            <rect width="960" height="385" fill="url(#drift-grid)" />
+            <path id="future-path" class="future-path" />
+            <path id="actual-path" class="actual-path" />
+            <path id="estimated-path" class="estimated-path" />
+            <ellipse id="drift-uncertainty" class="uncertainty" />
+            <line id="drift-gap" class="error-gap" />
+            <circle cx="112" cy="270" r="5" fill="#202b30" />
+            <text x="92" y="301" class="svg-label">start</text>
+            <circle id="actual-point" r="7" fill="#202b30" />
+            <circle id="estimated-point" r="7" fill="#31728a" />
+            <text id="actual-label" class="svg-label">actual</text>
+            <text id="estimated-label" class="svg-label estimate-label">estimated</text>
+          </svg>
+          </div>
+          <div class="drift-control">
+            <label for="drift-progress">Advance measurements</label>
+            <input id="drift-progress" type="range" min="0" max="100" value="58" step="1">
+            <output id="drift-state" for="drift-progress" aria-live="polite">The paths begin together.</output>
+          </div>
+          <figcaption>Schematic accumulated bias, not recorded OpenVINS data.</figcaption>
+        </figure>
+
+        <div class="essay-width prose bridge">
+          <p>The camera supplies a correction: VINS compares where a tracked feature appears with where the predicted camera pose says it should appear. Yet one image point is only a direction toward the feature—not its distance.</p>
+        </div>
+      </section>
+
+      <section id="viewpoint" aria-labelledby="viewpoint-title">
+        <div class="essay-width prose">
+          <h2 id="viewpoint-title">One pixel leaves depth open.</h2>
+          <p>The amber dot and green ring are two <em>possible locations of the same feature</em>, one near and one far. Initially they lie on one viewing ray and predict the same image point. Drag the camera sideways to see their predictions separate. Then try moving straight toward them.</p>
+        </div>
+
+        <figure class="demo" aria-labelledby="view-demo-title">
+          <div class="demo-heading"><span id="view-demo-title">One bearing, two possible depths</span><span>Drag the camera</span></div>
+          <p class="scroll-cue">On a narrow screen, swipe the diagram sideways to see the camera image →</p>
+          <div class="diagram-scroller">
+          <svg id="view-demo" viewBox="0 0 960 420" role="group" aria-label="Draggable camera and two possible feature depths with their predicted image positions">
+            <defs>
+              <pattern id="world-grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#ebf0f1" stroke-width="1" /></pattern>
+              <clipPath id="image-clip"><rect x="690" y="72" width="224" height="288" rx="4" /></clipPath>
+            </defs>
+            <text x="32" y="33" class="panel-title">World</text>
+            <rect x="20" y="52" width="570" height="330" fill="url(#world-grid)" />
+            <path id="camera-field" fill="#dcebf0" opacity=".65" />
+            <line id="ray-a" class="view-ray ray-a" x2="350" y2="190" />
+            <line id="ray-b" class="view-ray ray-b" x2="350" y2="95" />
+            <circle cx="350" cy="190" r="9" fill="#b47d36" />
+            <text x="368" y="195" class="svg-label landmark-label">near?</text>
+            <circle cx="350" cy="95" r="13" fill="white" stroke="#638e77" stroke-width="3" />
+            <text x="372" y="100" class="svg-label landmark-label">far?</text>
+            <g id="camera-handle" tabindex="0" role="button" aria-label="Camera position. Drag, or use arrow keys to move it.">
+              <circle class="camera-hit" r="29" />
+              <circle class="camera-body" r="16" />
+              <path class="camera-direction" d="M-8 -15 L0 -27 L8 -15" />
+              <circle r="3" fill="#fff" />
+            </g>
+            <text id="camera-caption" class="svg-label camera-caption">camera</text>
+
+            <text x="690" y="33" class="panel-title">Predicted image</text>
+            <rect x="690" y="72" width="224" height="288" rx="4" fill="#f7fafb" stroke="#bacbd0" stroke-width="1.5" />
+            <g clip-path="url(#image-clip)">
+              <path d="M802 72V360 M690 216H914" stroke="#dbe5e8" stroke-width="1" />
+              <circle id="pixel-b" cy="216" r="14" fill="white" stroke="#638e77" stroke-width="3" />
+              <circle id="pixel-a" cy="216" r="8" fill="#b47d36" />
+            </g>
+            <text x="704" y="104" class="image-caption">horizontal image coordinate</text>
+            <text id="pixel-a-label" y="184" class="svg-label landmark-label">near?</text>
+            <text id="pixel-b-label" y="262" class="svg-label landmark-label">far?</text>
+            <text x="801" y="390" text-anchor="middle" class="image-caption">image plane</text>
+          </svg>
+          </div>
+          <div class="view-status" id="view-state" aria-live="polite">One pixel fits both possible depths.</div>
+          <figcaption>Illustrative pinhole geometry with a known camera displacement and fixed heading. These are competing hypotheses, not two observed landmarks or a full VINS simulation.</figcaption>
+        </figure>
+
+      </section>
+
+      <section id="observability" aria-labelledby="observability-title">
+        <div class="essay-width prose conclusion">
+          <h2 id="observability-title">When do different states look different?</h2>
+          <p><strong>Observability asks whether different hidden states produce distinguishable sensor measurements over time.</strong> One view cannot distinguish the two depths above. A sideways second view creates parallax, so their predicted image positions differ. Moving directly along this particular viewing ray does not separate them. This example shows how motion changes measurement geometry; it does not prove that straight-flight VINS is generally unobservable.</p>
+          <p>VINS combines feature tracks across images with IMU propagation to constrain pose, velocity and sensor biases while accounting for feature geometry. But even with rich motion, onboard camera and IMU measurements cannot establish an absolute world origin or yaw about gravity. Restricted motions can add other ambiguities; more informative motion can strengthen weaker constraints without removing those unavoidable global freedoms.</p>
+          <p class="technical-link">For the estimator model, see <a href="https://docs.openvins.com/update-feat.html">OpenVINS camera updates</a> and <a href="https://docs.openvins.com/fej.html">observability notes</a>.</p>
+        </div>
+      </section>
+
+      <section id="comparison" aria-labelledby="comparison-title">
+        <div class="essay-width prose">
+          <h2 id="comparison-title">Did motion matter in this experiment?</h2>
+          <p>The depth sketch isolates one geometric effect. The study tested complete VINS performance: nominal cruise and 3D oscillation were run through OpenVINS with paired simulated landmarks and noise. Scrub one recorded pair to compare each estimated position with simulator truth.</p>
+        </div>
+
+        <figure class="demo" aria-labelledby="comparison-demo-title">
+          <div class="demo-heading"><span id="comparison-demo-title">Position error through one run</span><span>Recorded OpenVINS · seed 00</span></div>
+          <p class="scroll-cue">On a narrow screen, swipe the plot sideways to see the full time range →</p>
+          <div class="diagram-scroller">
+            <svg id="comparison-demo" viewBox="0 0 960 425" role="img" aria-labelledby="comparison-svg-title comparison-svg-desc">
+              <title id="comparison-svg-title">Position error for nominal cruise and 3D oscillation</title>
+              <desc id="comparison-svg-desc">Three-dimensional distance between truth and OpenVINS position estimate, over time, for recorded seed 00.</desc>
+              <g id="comparison-grid" aria-hidden="true"></g>
+              <path id="cruise-error-line" class="comparison-line cruise-line" />
+              <path id="oscillation-error-line" class="comparison-line oscillation-line" />
+              <line id="comparison-cursor" class="comparison-cursor" y1="92" y2="352" />
+              <circle id="cruise-error-point" class="comparison-point cruise-point" r="7" />
+              <circle id="oscillation-error-point" class="comparison-point oscillation-point" r="7" />
+              <text x="30" y="39" class="chart-caption">3D position error (m)</text>
+              <text x="868" y="405" class="chart-caption">time (s)</text>
+            </svg>
+          </div>
+          <div class="comparison-control">
+            <label for="comparison-time">Scrub the run</label>
+            <input id="comparison-time" type="range" min="8" max="41.3" value="30" step="0.1">
+            <output id="comparison-clock" for="comparison-time">30.0 s</output>
+          </div>
+          <div class="comparison-readout" aria-live="polite">
+            <p><span class="comparison-key cruise-key"></span>Nominal cruise <strong id="cruise-error-value">—</strong></p>
+            <p><span class="comparison-key oscillation-key"></span>3D oscillation <strong id="oscillation-error-value">—</strong></p>
+          </div>
+          <figcaption>This scrubber uses one saved paired run. The plot shows instantaneous Euclidean position error, not a 20-run average.</figcaption>
+        </figure>
+
+        <div class="essay-width prose comparison-result">
+          <p>Across all <strong>20 paired monocular runs</strong>, mean ATE was <strong>0.6712 m</strong> for nominal cruise and <strong>0.1828 m</strong> for 3D oscillation—a 72.8% reduction in this tested condition.</p>
+          <p>The effect was conditional: the report found much smaller motion-dependent differences in the tested near-field stereo setting. The planning question is whether informative motion can be chosen when it helps, within a motion-cost limit.</p>
+          <a href="index.html#experiment">Explore the planner and full results</a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="essay-width prototype-footer">Opening chapter prototype · The current project page remains unchanged.</footer>
+</body>
+</html>

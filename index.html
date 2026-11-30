@@ -13,7 +13,7 @@
     <title>Live Reckoning: Moving to Observe, Observing to be Sure</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css" integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX" crossorigin="anonymous">
-    <link rel="stylesheet" href="styles.css?v=20260922-hero-clarity">
+    <link rel="stylesheet" href="styles.css?v=20260923-guided-explainer">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js" integrity="sha384-+7Keh381hSkXmXqnjC0JBM/kzsN6TFj+wMKychSLjTvJ8/0ElMde2uKl8i6p6Buj" crossorigin="anonymous"></script>
     <script defer src="math.js?v=20260914-katex-all-math"></script>
     <script src="motion-data.js" defer></script>
@@ -33,12 +33,11 @@
     <header class="site-header">
       <a class="author" href="#top" aria-label="Return to the top">Ryan Selesnik</a>
       <nav aria-label="Project sections">
-        <a href="#overview">Overview</a>
-        <a href="#observations">OpenVINS</a>
+        <a href="#background">Why drift grows</a>
+        <a href="#sensing">How VINS sees</a>
+        <a href="#observations">Evidence</a>
         <a href="#experiment">Planner</a>
-        <a href="#method">Formulation</a>
-        <a href="#results">Monte Carlo</a>
-        <a href="#citation">Cite</a>
+        <a href="#results">Validation</a>
       </nav>
       <p>Imperial College London</p>
     </header>
@@ -49,14 +48,14 @@
           <div class="hero-title-group">
             <h1 id="hero-title">Live Reckoning</h1>
             <p class="hero-subtitle">Moving to Observe, Observing to be Sure.</p>
-            <p class="hero-deck">Towards estimation-aware trajectory planning for visual–inertial navigation.</p>
+            <p class="hero-deck">A visual–inertial estimator does not merely need motion. It needs motion that reveals the world.</p>
           </div>
         </div>
 
         <div class="chase-study hero-chase" aria-label="Recorded OpenVINS follow views">
           <header class="chase-heading">
-            <h2>Same estimator. Different motion.</h2>
-            <p>Follow one recorded run in each view. Dark traces show simulator truth; blue traces show the OpenVINS estimate.</p>
+            <h2>Start with the result.</h2>
+            <p>These are paired recordings from the same estimator. Only the vehicle motion changes.</p>
           </header>
           <div class="chase-grid">
             <article class="chase-case" data-chase="straight">
@@ -81,7 +80,7 @@
             <output id="hero-feature-clock" for="hero-feature-time">8.0 s</output>
           </div>
           <p class="chase-key"><i class="truth-key"></i>truth <i class="estimate-key"></i>estimate <i class="covariance-key"></i>95% position covariance</p>
-          <p class="chase-qualification">The numbers in the views are instantaneous gaps from one run. The study result below averages whole trajectories over 20 paired runs.</p>
+          <p class="chase-qualification">Scrub the run and watch truth separate from the estimate. The number in each view is one instant; the result below averages the complete trajectories over 20 paired runs.</p>
         </div>
 
         <aside class="headline-result" aria-label="Headline experimental result">
@@ -94,104 +93,47 @@
         </aside>
 
         <div class="hero-introduction">
-          <p class="hero-description">Two linked studies ask how strongly quadrotor motion changes visual–inertial estimation, and whether predicted uncertainty can guide the choice of trajectory.</p>
+          <p class="hero-description">Why should a path change an estimator? The explanation begins with drift, then follows information from the IMU and camera into a motion-aware planner.</p>
           <p class="hero-supervisor">Supervised by Dr David Boyle</p>
           <div class="hero-links" aria-label="Project resources">
             <a href="https://github.com/RyanSelesnik/Live-Reckoning-Code">Research code</a>
             <a href="https://github.com/RyanSelesnik/Live-Reckoning">Page source</a>
-            <a href="#observations">OpenVINS study</a>
-            <a href="#experiment">Planning study</a>
+            <a href="#background">Read the explainer</a>
+            <a href="#observations">OpenVINS evidence</a>
             <a href="#citation">BibTeX</a>
           </div>
           <p class="hero-byline"><a href="https://github.com/RyanSelesnik">Ryan Selesnik</a> · MSc Control and Optimisation · Imperial College London · 2026</p>
         </div>
 
-        <figure class="diagram-frame" id="system-figure" data-focus="all">
-          <div class="diagram-tools" aria-label="Highlight a sensing path">
-            <button type="button" data-focus-button="all" aria-pressed="true">System</button>
-            <button type="button" data-focus-button="imu" aria-pressed="false">IMU</button>
-            <button type="button" data-focus-button="camera" aria-pressed="false">Camera</button>
-          </div>
-
-          <div class="diagram-scroll">
-            <div id="system-diagram-slot" data-src="assets/system-diagram.svg">
-              <a href="assets/system-diagram.svg">Open the system diagram</a>
-            </div>
-          </div>
-          <figcaption class="diagram-caption">
-            <p data-caption="imu"><strong>Inertial</strong> In the nominal drag-free model, specific force follows +z<sub>B</sub>; the IMU also reads angular velocity.</p>
-            <p data-caption="camera"><strong>Visual</strong> The camera turns a world landmark into an image-plane measurement.</p>
-          </figcaption>
-        </figure>
       </section>
 
       <section class="project-summary" id="overview" aria-labelledby="overview-title">
         <header>
-          <h2 id="overview-title">The research question</h2>
-          <p>How strongly does prescribed quadrotor motion affect visual–inertial estimation, and can predicted uncertainty inform trajectory planning?</p>
-        </header>
-        <div class="project-summary-body">
-          <div class="abstract-copy">
-            <h3>Abstract</h3>
-            <p>A visual–inertial navigation system estimates motion from cameras and an inertial measurement unit when external positioning is unavailable. Its performance can depend on the trajectory because motion changes both inertial excitation and the visual information available to the estimator.</p>
-            <p>First, four prescribed quadrotor trajectories were evaluated over 20 paired OpenVINS simulations. Oscillatory motion reduced mean reported position uncertainty by approximately 51% and mean translational error by approximately 73% against straight cruise in the primary monocular experiment. The effect was conditional: differences were small in the tested near-field stereo case but remained substantial with distant stereo landmarks.</p>
-            <p>Second, a reduced differentiable covariance model was embedded in a constrained trajectory optimisation. Additional permitted motion produced viewpoint-changing trajectories with the greatest predicted benefit under weak landmark geometry. A 200-trial nonlinear EKF study below evaluates the saved plans under matched simulated noise.</p>
+          <div>
+            <p class="story-step">The idea</p>
+            <h2 id="overview-title">A path changes what can be known.</h2>
           </div>
-          <div class="contribution-list">
-            <h3>Contributions</h3>
-            <ol>
-              <li>A controlled characterisation of motion-dependent OpenVINS error, reported covariance, and consistency across monocular and stereo sensing conditions.</li>
-              <li>A reduced differentiable EKF covariance rollout for nominal quadrotor trajectories, checked against a finer 400 Hz numerical reference.</li>
-              <li>A constrained optimisation study showing how permitted motion cost and landmark geometry change the predicted motion–uncertainty trade-off.</li>
-            </ol>
-            <dl class="report-details">
-              <div><dt>Degree</dt><dd>MSc Control and Optimisation</dd></div>
-              <div><dt>Department</dt><dd>Electrical and Electronic Engineering</dd></div>
-              <div><dt>Supervisor</dt><dd>Dr David Boyle</dd></div>
-              <div><dt>Institution</dt><dd>Imperial College London</dd></div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      <section class="report-results" id="report-results" aria-labelledby="report-results-title">
-        <header>
-          <h2 id="report-results-title">Study results</h2>
-          <p>The study separates implemented-estimator evidence from reduced-model predictions. The first table summarises the primary OpenVINS experiment; the second summarises the planner at the largest tested motion allowance.</p>
+          <p>VINS estimates motion from an IMU and a camera. Change the path and both sensors receive different information.</p>
         </header>
-        <div class="report-result-grid">
-          <article>
-            <h3>Prescribed motion in OpenVINS</h3>
-            <p>Primary monocular condition, scored interval, 20 paired seeds. Reductions are relative to nominal cruise.</p>
-            <div class="table-scroll">
-              <table>
-                <thead><tr><th>Trajectory</th><th>Mean covariance</th><th>Mean ATE</th></tr></thead>
-                <tbody>
-                  <tr><th>Nominal cruise</th><td>0.1730 m²</td><td>0.6712 m</td></tr>
-                  <tr><th>Lateral excursion</th><td>0.1205 m² <small>−30.4%</small></td><td>0.3208 m <small>−52.2%</small></td></tr>
-                  <tr><th>Lateral oscillation</th><td>0.0855 m² <small>−50.6%</small></td><td>0.1826 m <small>−72.8%</small></td></tr>
-                  <tr><th>3D oscillation</th><td>0.0848 m² <small>−51.0%</small></td><td>0.1828 m <small>−72.8%</small></td></tr>
-                </tbody>
-              </table>
+        <p class="story-thesis">This project asks whether a quadrotor can choose motion that makes its own state easier to estimate.</p>
+        <details class="research-details">
+          <summary>Project abstract and contributions</summary>
+          <div class="project-summary-body">
+            <div class="abstract-copy">
+              <h3>Abstract</h3>
+              <p>Four prescribed trajectories were evaluated over 20 paired OpenVINS simulations. Oscillatory motion reduced mean position error by about 73% in the primary monocular experiment.</p>
+              <p>A reduced covariance model was then placed inside a constrained trajectory optimiser and evaluated in 200 nonlinear EKF trials.</p>
             </div>
-          </article>
-          <article>
-            <h3>Predicted planning trade-off</h3>
-            <p>Mean posterior horizontal-position covariance at ε = 3, permitting up to four times the motion-only cost.</p>
-            <div class="table-scroll">
-              <table>
-                <thead><tr><th>Landmarks</th><th>Motion-only</th><th>Reduction</th></tr></thead>
-                <tbody>
-                  <tr><th>Centred</th><td>0.292 m²</td><td>87.8%</td></tr>
-                  <tr><th>Left-offset</th><td>0.0804 m²</td><td>62.9%</td></tr>
-                  <tr><th>Left–right pair</th><td>0.0109 m²</td><td>20.4%</td></tr>
-                  <tr><th>Centre–left–right</th><td>0.00929 m²</td><td>22.1%</td></tr>
-                </tbody>
-              </table>
+            <div class="contribution-list">
+              <h3>Contributions</h3>
+              <ol>
+                <li>Measured how motion changes OpenVINS error and reported covariance.</li>
+                <li>Built a differentiable covariance rollout for trajectory planning.</li>
+                <li>Tested saved plans under matched simulated noise.</li>
+              </ol>
             </div>
-          </article>
-        </div>
-        <p class="report-evidence-note">All 28 centred and left-offset continuation solves succeeded in 0.128–0.384 seconds. The second-order covariance propagation reproduced the 400 Hz reference cost within 0.14%.</p>
+          </div>
+        </details>
       </section>
 
       <!-- Temporarily disabled: uncertainty triangle
@@ -246,8 +188,9 @@
 
       <section class="gps-denied" id="background" aria-labelledby="gps-denied-title">
         <div class="gps-denied-copy">
-          <h2 id="gps-denied-title">Dead reckoning: position from motion.</h2>
-          <p>Each motion measurement advances the previous estimate. Small errors are integrated too, so uncertainty grows until another observation constrains it.</p>
+          <p class="story-step">1 · Why drift grows</p>
+          <h2 id="gps-denied-title">Every estimate inherits the last error.</h2>
+          <p>An IMU measures change. Add those changes together and tiny errors accumulate.</p>
         </div>
         <div class="dead-reckoning-visual">
           <div class="dead-reckoning-controls">
@@ -302,10 +245,40 @@
         </div>
       </section>
 
+      <section class="sensing-story" id="sensing" aria-labelledby="sensing-title">
+        <header class="story-heading">
+          <div>
+            <p class="story-step">2 · How VINS corrects</p>
+            <h2 id="sensing-title">The camera gives drift something to push against.</h2>
+          </div>
+          <p>The IMU tracks rapid motion. The camera anchors that motion to landmarks in the world.</p>
+        </header>
+
+        <figure class="diagram-frame" id="system-figure" data-focus="all">
+          <div class="diagram-tools" aria-label="Highlight a sensing path">
+            <button type="button" data-focus-button="all" aria-pressed="true">Together</button>
+            <button type="button" data-focus-button="imu" aria-pressed="false">IMU</button>
+            <button type="button" data-focus-button="camera" aria-pressed="false">Camera</button>
+          </div>
+          <div class="diagram-scroll">
+            <div id="system-diagram-slot" data-src="assets/system-diagram.svg">
+              <a href="assets/system-diagram.svg">Open the system diagram</a>
+            </div>
+          </div>
+          <figcaption class="diagram-caption">
+            <p data-caption="imu"><strong>IMU</strong> measures specific force and angular velocity.</p>
+            <p data-caption="camera"><strong>Camera</strong> turns a world landmark into an image measurement.</p>
+          </figcaption>
+        </figure>
+      </section>
+
       <section class="feature-study" id="observations" aria-labelledby="feature-study-title">
         <header class="feature-study-heading">
-          <h2 id="feature-study-title">Motion-dependent estimation in OpenVINS</h2>
-          <p>Four prescribed trajectories were compared over 20 paired seeds. This interactive excerpt contrasts the nominal cruise and 3D oscillation recordings.</p>
+          <div>
+            <p class="story-step">3 · What motion changes</p>
+            <h2 id="feature-study-title">A camera only measures the views the path creates.</h2>
+          </div>
+          <p>Compare the same landmarks under straight and oscillatory motion.</p>
         </header>
 
         <div class="feature-controls">
@@ -319,13 +292,64 @@
         </div>
         <div id="feature-rows"></div>
 
-        <p class="feature-method-note">Exact feature IDs emitted to OpenVINS; pixel positions reconstructed from the saved map, pose, and calibration.</p>
+        <p class="feature-method-note">Recorded OpenVINS feature IDs; image positions reconstructed from saved pose and calibration.</p>
+      </section>
+
+      <section class="report-results" id="report-results" aria-labelledby="report-results-title">
+        <header>
+          <div>
+            <p class="story-step">4 · Measured evidence</p>
+            <h2 id="report-results-title">Oscillation cut mean position error by 72.8%.</h2>
+          </div>
+          <p>Twenty paired monocular simulations. Same estimator, same seeds, different prescribed motion.</p>
+        </header>
+        <div class="result-comparison" aria-label="Mean absolute trajectory error comparison">
+          <p><span>Nominal cruise</span><strong>0.6712 m</strong></p>
+          <i aria-hidden="true">→</i>
+          <p><span>3D oscillation</span><strong>0.1828 m</strong></p>
+        </div>
+        <details class="result-details">
+          <summary>See all reported results</summary>
+          <div class="report-result-grid">
+            <article>
+              <h3>OpenVINS experiment</h3>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>Trajectory</th><th>Mean covariance</th><th>Mean ATE</th></tr></thead>
+                  <tbody>
+                    <tr><th>Nominal cruise</th><td>0.1730 m²</td><td>0.6712 m</td></tr>
+                    <tr><th>Lateral excursion</th><td>0.1205 m²</td><td>0.3208 m</td></tr>
+                    <tr><th>Lateral oscillation</th><td>0.0855 m²</td><td>0.1826 m</td></tr>
+                    <tr><th>3D oscillation</th><td>0.0848 m²</td><td>0.1828 m</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+            <article>
+              <h3>Planner at ε = 3</h3>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>Landmarks</th><th>Baseline</th><th>Reduction</th></tr></thead>
+                  <tbody>
+                    <tr><th>Centred</th><td>0.292 m²</td><td>87.8%</td></tr>
+                    <tr><th>Left-offset</th><td>0.0804 m²</td><td>62.9%</td></tr>
+                    <tr><th>Left–right pair</th><td>0.0109 m²</td><td>20.4%</td></tr>
+                    <tr><th>Centre–left–right</th><td>0.00929 m²</td><td>22.1%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </details>
       </section>
 
       <section class="optimizer-story" id="experiment" aria-labelledby="optimizer-title">
         <header class="optimizer-heading">
-          <h2 id="optimizer-title">What the optimizer sees</h2>
-          <p>The five-second constrained planning study first solves a minimum-motion reference, then permits bounded extra motion. The selected viewpoint changes the image projection and predicted uncertainty.</p>
+          <div>
+            <p class="story-step">5 · Plan for information</p>
+            <h2 id="optimizer-title">Can a planner choose a better view?</h2>
+          </div>
+          <p>Allow extra motion and the path bends to improve the landmark geometry. Move the slider to see the trade-off.</p>
         </header>
 
         <div class="optimizer-settings">
@@ -369,14 +393,14 @@
           </div>
         </div>
 
-        <p class="optimizer-note"><span data-tex="inline">\text{predicted mean}=\text{nominal plan};\;\mathbf P\text{ changes}</span> Stored centred and left-landmark sweeps. The controls select solved trajectories; they do not interpolate or rerun the optimiser.</p>
+        <p class="optimizer-note"><span data-tex="inline">\text{predicted mean}=\text{nominal plan};\;\mathbf P\text{ changes}</span> Saved solutions only; the controls do not rerun the optimiser.</p>
       </section>
 
-      <section class="formulation-story" id="method" aria-labelledby="formulation-title">
-        <header class="formulation-heading">
-          <h2 id="formulation-title">The problem, as solved</h2>
-          <p>The equations and limits below come from the current Python implementation. The optimisation acts on flat outputs; a differential-flatness lift supplies the physical quantities used by the estimator model.</p>
-        </header>
+      <details class="formulation-story" id="method">
+        <summary class="formulation-heading">
+          <span><span class="story-step">Technical details</span><strong id="formulation-title">How motion becomes an uncertainty score</strong></span>
+          <span>Show equations, constraints, and assumptions</span>
+        </summary>
 
         <div class="formulation-chain" aria-label="Computation from trajectory to estimation objective">
           <article>
@@ -485,29 +509,15 @@
         </div>
 
         <p class="formulation-source">Implemented in <code>trajectory.py</code>, <code>optimisation.py</code>, <code>belief.py</code>, and the explicit limits in <code>run_landmark_experiment_simple.py</code>.</p>
-      </section>
-
-      <section class="project-close" id="reproduce" aria-labelledby="reproduce-title">
-        <div class="project-close-grid">
-          <article>
-            <h2 id="reproduce-title">Reproduce and inspect</h2>
-            <p><a class="text-link" href="https://github.com/RyanSelesnik/Live-Reckoning-Code">Explore the project code on GitHub</a></p>
-          </article>
-          <article>
-            <h2>Model assumptions</h2>
-            <ul>
-              <li>The belief model assumes one known landmark is accepted at every update.</li>
-              <li>Future measurements use a zero-innovation maximum-likelihood observation assumption.</li>
-              <li>Snap, actuator dynamics, rotor thrust, body torque, and tracking error are not directly constrained.</li>
-            </ul>
-          </article>
-        </div>
-      </section>
+      </details>
 
       <section class="validation-story" id="results" aria-labelledby="validation-title">
         <header class="validation-heading">
-          <h2 id="validation-title">Does the prediction survive noise?</h2>
-          <p>Centred landmark. Two hundred nonlinear EKF trials test the covariance predicted during planning.</p>
+          <div>
+            <p class="story-step">6 · Test the prediction</p>
+            <h2 id="validation-title">Does the advantage survive noise?</h2>
+          </div>
+          <p>Two hundred nonlinear EKF trials test the saved plans.</p>
         </header>
 
         <div class="validation-cases" role="group" aria-label="Evaluated motion allowances">
@@ -538,8 +548,8 @@
 
         <p class="validation-note"><span><i class="validation-key realised"></i>200-trial MSE <i class="validation-key predicted"></i>planning covariance</span> Matched simulated noise draws compare the saved plans fairly and test the predicted advantage against realised EKF error.</p>
 
-        <div class="evidence-summary" aria-labelledby="evidence-summary-title">
-          <h3 id="evidence-summary-title">Result, with its boundaries</h3>
+        <details class="evidence-summary">
+          <summary id="evidence-summary-title">What this result does—and does not—show</summary>
           <dl>
             <div><dt>Comparator</dt><dd>The minimum-motion feasible plan under the same boundary and field-of-view constraints.</dd></div>
             <div><dt>Headline case</dt><dd>Centred landmark, motion allowance 3, evaluated over five seconds.</dd></div>
@@ -547,6 +557,24 @@
             <div><dt>Consistency check</dt><dd>Mean horizontal NEES is 2.13 against the expected value of 2.</dd></div>
             <div><dt>Takeaway</dt><dd>The reduced covariance model ranks these saved plans meaningfully under matched simulated noise.</dd></div>
           </dl>
+        </details>
+      </section>
+
+      <section class="project-close" id="reproduce" aria-labelledby="reproduce-title">
+        <div class="project-close-grid">
+          <article>
+            <p class="story-step">Inspect the work</p>
+            <h2 id="reproduce-title">Code, assumptions, and citation</h2>
+            <p><a class="text-link" href="https://github.com/RyanSelesnik/Live-Reckoning-Code">Explore the research code on GitHub</a></p>
+          </article>
+          <details>
+            <summary>Model assumptions</summary>
+            <ul>
+              <li>One known landmark is accepted at every update.</li>
+              <li>Future measurements use a zero-innovation assumption.</li>
+              <li>Actuator dynamics and tracking error are not modelled.</li>
+            </ul>
+          </details>
         </div>
       </section>
 
