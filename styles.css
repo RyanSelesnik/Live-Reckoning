@@ -2148,6 +2148,7 @@ body {
 .parallax-story,
 .feature-study,
 .report-results,
+.riccati-story,
 .optimizer-story,
 .formulation-story,
 .validation-story,
@@ -2641,11 +2642,20 @@ h1 {
 .dead-reckoning-start text,
 .dead-reckoning-true text,
 .dead-reckoning-estimate text,
-.dead-reckoning-time-label,
-.optimizer-tick,
-.optimizer-axis,
-.optimizer-direct-label {
+.dead-reckoning-time-label {
   font-size: 14px;
+}
+
+.optimizer-tick {
+  font-size: 11.5px;
+}
+
+.optimizer-axis {
+  font-size: 11px;
+}
+
+.optimizer-direct-label {
+  font-size: 12px;
 }
 
 .formulation-story {
@@ -2731,6 +2741,1022 @@ h1 {
 .citation-section p {
   color: var(--body-ink);
   font-size: 0.92rem;
+}
+
+/* 1. Tufte hero error sparkline scrubber */
+.hero-sparkline-wrap {
+  margin-top: 1rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.hero-sparkline-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.25rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-sparkline-head strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+.readout-cruise {
+  color: var(--ink);
+}
+
+.readout-weave {
+  color: var(--blue);
+  font-weight: 560;
+}
+
+.hero-sparkline-hint {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+#hero-error-sparkline {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.spark-axis {
+  stroke: var(--construction);
+  stroke-width: 1;
+}
+
+.spark-grid {
+  stroke: var(--hairline);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.spark-tick {
+  fill: var(--muted);
+  font: 11px Inter, ui-sans-serif, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.spark-band {
+  fill: color-mix(in srgb, var(--blue) 7%, transparent);
+}
+
+.spark-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.spark-cruise {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.spark-weave {
+  stroke: var(--blue);
+  stroke-width: 2;
+}
+
+.spark-label {
+  font: 500 11.5px Inter, ui-sans-serif, sans-serif;
+}
+
+.spark-label-cruise {
+  fill: var(--ink);
+}
+
+.spark-label-weave {
+  fill: var(--blue);
+}
+
+.spark-cursor {
+  stroke: var(--ochre);
+  stroke-width: 1.25;
+  stroke-dasharray: 2 2;
+}
+
+.spark-dot {
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+
+.spark-dot-cruise {
+  fill: var(--ink);
+}
+
+.spark-dot-weave {
+  fill: var(--blue);
+}
+
+/* 2. Ciechanowski uncertainty-wedge intersection in parallax demo */
+.parallax-metric {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.parallax-wedge {
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.wedge-initial {
+  fill: color-mix(in srgb, var(--ink) 4.5%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
+.wedge-current {
+  fill: color-mix(in srgb, var(--blue) 6.5%, transparent);
+  stroke: color-mix(in srgb, var(--blue) 36%, transparent);
+}
+
+.parallax-overlap {
+  fill: color-mix(in srgb, var(--blue) 22%, transparent);
+  stroke: var(--blue);
+  stroke-width: 1.4;
+}
+
+.camera-origin circle {
+  fill: var(--paper);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.parallax-origin-label {
+  fill: var(--muted);
+  font: 12px Inter, ui-sans-serif, sans-serif;
+}
+
+/* 3. Tufte micro-glyphs & inline bars in tables, buttons, and formulation chain */
+.tufte-results-table td.glyph-cell {
+  width: 66px;
+  padding-right: 0.75rem;
+  vertical-align: middle;
+}
+
+.tufte-results-table th:first-child,
+.tufte-results-table td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.tufte-results-table th:nth-child(2) {
+  text-align: left;
+}
+
+.path-glyph,
+.layout-glyph {
+  display: block;
+}
+
+.tufte-results-table td.bar-cell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.inline-bar-val {
+  display: inline-block;
+  min-width: 4.5rem;
+  text-align: right;
+  margin-right: 0.6rem;
+}
+
+.inline-bar {
+  display: inline-block;
+  width: 4.8rem;
+  height: 6px;
+  vertical-align: middle;
+  background: var(--hairline);
+}
+
+.inline-bar i {
+  display: block;
+  width: var(--pct, 0%);
+  height: 100%;
+  background: var(--muted);
+}
+
+.inline-bar i.bar-accent {
+  background: var(--blue);
+}
+
+.optimizer-modes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-glyph {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.chain-glyph {
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
+/* 4. Bret Victor inline scrubbable epsilon & direct plot interaction */
+.tangle-scrub {
+  display: inline-block;
+  padding: 0 0.28rem;
+  border-bottom: 1.5px dotted var(--blue);
+  background: color-mix(in srgb, var(--blue) 7%, transparent);
+  color: var(--blue);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+  transition: background 0.12s ease;
+}
+
+.tangle-scrub:hover,
+.tangle-scrub.is-dragging {
+  background: color-mix(in srgb, var(--blue) 16%, transparent);
+}
+
+.tangle-scrub:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.tangle-out {
+  color: var(--ink);
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+}
+
+.direct-cue {
+  color: var(--muted);
+  font: 400 0.78rem/1.2 Inter, ui-sans-serif, sans-serif;
+}
+
+#optimizer-covariance {
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+#optimizer-frontier {
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* 5. Minimal Tufte right-margin notes on wide screens */
+.section-header-tufte {
+  display: grid;
+  grid-template-columns: minmax(0, 68ch) minmax(14rem, 1fr);
+  gap: clamp(2rem, 5vw, 5.5rem);
+  align-items: start;
+  margin-bottom: 1.75rem;
+}
+
+.section-header-tufte .section-prose {
+  margin-bottom: 0;
+}
+
+.tufte-margin-note {
+  margin-top: 0.45rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.tufte-margin-note p {
+  margin: 0;
+  max-width: 34ch;
+}
+
+.tufte-margin-note strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+.tufte-margin-note .katex {
+  font-size: 0.96em;
+  color: var(--ink);
+}
+
+/* 6. Minimal audit polish: eyespan, unified controls, accessible sr-only, disclosure toggle */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hero-sparkline-head {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.hero-sparkline-left,
+.hero-sparkline-right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.hero-sparkline-right output {
+  min-width: 3.3rem;
+  color: var(--ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.control-btn,
+.optimizer-playback button.control-btn,
+.dead-reckoning-controls button,
+.feature-controls button,
+.parallax-actions button {
+  min-width: 4.3rem;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--construction);
+  background: transparent;
+  color: var(--ink);
+  font: 400 0.82rem/1.25 Inter, ui-sans-serif, sans-serif;
+  cursor: pointer;
+}
+
+.control-btn:hover,
+.optimizer-playback button.control-btn:hover,
+.dead-reckoning-controls button:hover,
+.feature-controls button:hover,
+.parallax-actions button:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.control-btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.optimizer-playback {
+  gap: 0.9rem;
+}
+
+.optimizer-budget-readout {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.optimizer-budget-readout output {
+  color: var(--ink);
+  font-weight: 560;
+  margin-left: 0.25rem;
+}
+
+.optimizer-settings {
+  padding-bottom: 1.25rem;
+}
+
+/* Compact OpenVINS feature rows so both trajectories compare within one viewport */
+.feature-study .section-header-tufte {
+  margin-bottom: 1.15rem;
+}
+
+.feature-controls {
+  padding: 0 0 0.65rem;
+}
+
+.feature-row {
+  padding: 0.8rem 0;
+}
+
+.feature-row figure {
+  aspect-ratio: 16 / 6.7;
+}
+
+/* Formulation disclosure toggle & crisper pipeline arrows */
+.formulation-story .when-open {
+  display: none;
+}
+
+.formulation-story[open] .when-open {
+  display: inline;
+}
+
+.formulation-story[open] .when-closed {
+  display: none;
+}
+
+.formulation-chain > i {
+  color: var(--muted);
+}
+
+/* Validation baseline legend & direct label */
+.validation-key.baseline-key {
+  border-top-width: 1.2px;
+  border-top-color: var(--muted);
+  opacity: 0.65;
+}
+
+.validation-direct-label.reference {
+  fill: var(--muted);
+}
+
+/* 7. Larger comfortable reading prose + Tufte side-by-side split for conceptual explainers */
+.hero-copy .hero-deck {
+  font-size: 1.15rem;
+  line-height: 1.62;
+}
+
+.project-summary-inline .abstract-copy p,
+.project-summary-inline .contribution-list li,
+.section-prose p,
+.report-results > header.section-prose p,
+.gps-denied-copy p,
+.tufte-split-copy p,
+.project-close p,
+.project-close li {
+  font-size: 1.1rem;
+  line-height: 1.68;
+}
+
+.hero-chase .chase-heading p,
+.evidence-summary dd,
+.citation-section p {
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+
+.tufte-margin-note,
+.tufte-inline-note,
+.hero-chase .chase-qualification,
+.diagram-caption p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.gps-denied,
+.tufte-split {
+  display: grid;
+  grid-template-columns: minmax(19rem, 0.56fr) minmax(0, 1.44fr);
+  gap: clamp(2rem, 4.5vw, 4.25rem);
+  align-items: start;
+}
+
+.tufte-split-copy h2 {
+  margin: 0 0 0.85rem;
+  color: var(--ink);
+  font: 400 clamp(1.85rem, 2.8vw, 2.45rem)/1.12 "Latin Modern Roman", Georgia, serif;
+}
+
+.tufte-split-copy p {
+  margin: 0 0 1rem;
+  color: var(--body-ink);
+  max-width: 42ch;
+}
+
+.tufte-split-copy .tufte-inline-note {
+  margin-top: 1.15rem;
+  margin-bottom: 0;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--hairline);
+  color: var(--muted);
+}
+
+@media (max-width: 1080px) {
+  .gps-denied,
+  .tufte-split {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .tufte-split-copy p {
+    max-width: 66ch;
+  }
+}
+
+.diagram-caption .katex {
+  font-size: 0.96em;
+  color: var(--ink);
+}
+
+/* 8. Linked Bret Victor Riccati recursion, DAG & differentiation explorer */
+.riccati-story {
+  margin: clamp(4rem, 7vw, 6rem) auto 0;
+  padding-top: 2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.riccati-frame {
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.riccati-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.riccati-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.riccati-stages button {
+  padding: 0.3rem 0.1rem;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 500 0.88rem/1.2 Inter, ui-sans-serif, sans-serif;
+  cursor: pointer;
+}
+
+.riccati-stages button:hover {
+  color: var(--ink);
+}
+
+.riccati-stages button[aria-pressed="true"] {
+  border-color: var(--blue);
+  color: var(--ink);
+}
+
+.riccati-stages button[data-riccati-stage="differentiate"][aria-pressed="true"],
+.riccati-stages button[data-riccati-stage="optimise"][aria-pressed="true"] {
+  border-color: #b34a36;
+}
+
+.riccati-bar-right,
+.riccati-opt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.riccati-opt-controls[hidden] {
+  display: none;
+}
+
+.riccati-opt-controls output {
+  min-width: 3.4rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.riccati-cost-live {
+  color: var(--ink);
+  font: 560 0.88rem/1.2 Inter, ui-sans-serif, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.riccati-pane-label {
+  margin: 0 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+}
+
+.riccati-dag-wrap {
+  padding: 0.85rem 0 0.65rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.riccati-dag-scroll {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+#riccati-dag {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+}
+
+.dag-cell-bg {
+  fill: transparent;
+  transition: fill 0.12s ease;
+}
+
+.dag-cell.is-knot-lit .dag-cell-bg {
+  fill: color-mix(in srgb, var(--blue) 5%, transparent);
+}
+
+.dag-box {
+  fill: var(--paper);
+  stroke: var(--construction);
+  stroke-width: 1.2;
+  transition: stroke 0.12s ease, fill 0.12s ease;
+}
+
+.dag-predict {
+  stroke: var(--blue-soft);
+  stroke-dasharray: 3 2;
+}
+
+.dag-update {
+  fill: color-mix(in srgb, var(--blue) 7%, transparent);
+  stroke: var(--blue);
+}
+
+.dag-predict-dim {
+  stroke: var(--construction);
+  stroke-dasharray: 2 2;
+}
+
+.dag-pose {
+  stroke: var(--muted);
+}
+
+.dag-cost {
+  fill: #fafafa;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.dag-node {
+  cursor: pointer;
+}
+
+.dag-node.is-lit .dag-box {
+  stroke-width: 2;
+}
+
+.dag-node[data-term="predict"].is-lit .dag-box,
+.dag-node[data-term="update"].is-lit .dag-box {
+  stroke: var(--blue);
+  fill: color-mix(in srgb, var(--blue) 12%, transparent);
+}
+
+.dag-node[data-term="pose"].is-lit .dag-box {
+  stroke: var(--ink);
+  fill: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.dag-sym {
+  fill: var(--ink);
+  font: 500 12.5px/1 "Latin Modern Roman", Georgia, serif;
+}
+
+.dag-sym-blue {
+  fill: var(--blue);
+}
+
+.dag-cost-val {
+  fill: var(--blue);
+  font: 600 11.5px/1 Inter, ui-sans-serif, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.dag-mini {
+  fill: var(--muted);
+  font: 10px/1 Inter, ui-sans-serif, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.dag-mini-ochre {
+  fill: var(--ochre);
+  font-weight: 560;
+}
+
+.dag-edge {
+  stroke: var(--construction);
+  stroke-width: 1.2;
+  fill: none;
+}
+
+.dag-edge-blue {
+  stroke: var(--blue-soft);
+}
+
+.dag-edge-blue.is-lit {
+  stroke: var(--blue);
+  stroke-width: 1.8;
+}
+
+.dag-edge-ochre {
+  stroke: var(--ochre);
+  stroke-width: 1.25;
+}
+
+.dag-edge-ochre.is-lit {
+  stroke-width: 2;
+}
+
+.dag-grad-edge {
+  fill: none;
+  stroke: #b34a36;
+  stroke-width: 1.35;
+  stroke-dasharray: 3 2.5;
+}
+
+.dag-grad-lbl {
+  fill: #b34a36;
+  font: 600 10px/1 Inter, ui-sans-serif, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.dag-grad-lbl-bg {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+.riccati-split {
+  display: grid;
+  grid-template-columns: minmax(21rem, 0.86fr) minmax(0, 1.34fr);
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  align-items: center;
+  padding: 0.85rem 0;
+}
+
+.riccati-math {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.riccati-eq {
+  padding: 0.4rem 0.7rem;
+  border-left: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.riccati-eq:hover,
+.riccati-eq.is-lit {
+  background: #f8f9fa;
+  border-left-color: var(--blue);
+}
+
+.riccati-eq[data-riccati-term="innovation"]:hover,
+.riccati-eq[data-riccati-term="innovation"].is-lit {
+  border-left-color: var(--ochre);
+}
+
+.riccati-eq[data-riccati-term="cost"]:hover,
+.riccati-eq[data-riccati-term="cost"].is-lit {
+  border-left-color: var(--ink);
+}
+
+.riccati-eq[data-riccati-term="grad"]:hover,
+.riccati-eq[data-riccati-term="grad"].is-lit {
+  border-left-color: #b34a36;
+  background: rgba(179, 74, 54, 0.05);
+}
+
+.riccati-eq.is-dim {
+  opacity: 0.42;
+}
+
+.eq-tag {
+  display: block;
+  margin-bottom: 0.18rem;
+  font: 600 0.72rem/1.1 Inter, ui-sans-serif, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.eq-tag-blue { color: var(--blue); }
+.eq-tag-ochre { color: var(--ochre); }
+.eq-tag-ink { color: var(--ink); }
+.eq-tag-grad { color: #b34a36; }
+
+.riccati-eq .katex {
+  font-size: 0.96em;
+}
+
+.riccati-eq small {
+  display: block;
+  margin-top: 0.22rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.riccati-visual {
+  min-width: 0;
+}
+
+#riccati-traj {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--hairline);
+  background: #fcfdfd;
+  touch-action: none;
+}
+
+.rtraj-baseline {
+  stroke: var(--hairline);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.rtraj-axis {
+  fill: var(--muted);
+  font: 11px Inter, ui-sans-serif, sans-serif;
+}
+
+.rtraj-path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+
+.rtraj-path.is-lit {
+  stroke-width: 2.5;
+}
+
+.rtraj-ray {
+  stroke: var(--ochre);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.48;
+}
+
+.rtraj-ray.is-lit {
+  stroke-width: 1.8;
+  opacity: 0.95;
+}
+
+.rtraj-ell-pred {
+  fill: none;
+  stroke: var(--blue-soft);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3;
+}
+
+.rtraj-ell-pred.is-lit {
+  stroke: var(--blue);
+  stroke-width: 1.6;
+}
+
+.rtraj-ell-upd {
+  fill: color-mix(in srgb, var(--blue) 18%, transparent);
+  stroke: var(--blue);
+  stroke-width: 1.4;
+}
+
+.rtraj-ell-upd.is-lit {
+  fill: color-mix(in srgb, var(--blue) 30%, transparent);
+  stroke-width: 2;
+}
+
+.rtraj-grad-arrow {
+  stroke: #b34a36;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.rtraj-grad-arrow.is-lit {
+  stroke-width: 2.8;
+}
+
+.rtraj-handle {
+  cursor: ns-resize;
+}
+
+.rtraj-handle:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.rtraj-hit {
+  fill: transparent;
+}
+
+.rtraj-dot {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+
+.rtraj-knot-group.is-knot-lit .rtraj-dot {
+  fill: var(--blue);
+  stroke: var(--paper);
+}
+
+.rtraj-knot-lbl,
+.rtraj-end-lbl {
+  fill: var(--muted);
+  font: 10.5px Inter, ui-sans-serif, sans-serif;
+  paint-order: stroke;
+  stroke: #fcfdfd;
+  stroke-width: 3px;
+}
+
+.rtraj-start {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.rtraj-goal {
+  fill: var(--ink);
+}
+
+.rtraj-landmark-handle {
+  cursor: grab;
+}
+
+.rtraj-landmark-handle.is-dragging {
+  cursor: grabbing;
+}
+
+.rtraj-landmark-handle:focus-visible {
+  outline: 2px solid var(--ochre);
+  outline-offset: 2px;
+}
+
+.rtraj-landmark-ring {
+  fill: color-mix(in srgb, var(--ochre) 10%, transparent);
+  stroke: color-mix(in srgb, var(--ochre) 55%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 2.5 2.5;
+  transition: fill 0.12s ease, stroke 0.12s ease;
+}
+
+.rtraj-landmark-handle:hover .rtraj-landmark-ring,
+.rtraj-landmark-handle.is-dragging .rtraj-landmark-ring {
+  fill: color-mix(in srgb, var(--ochre) 20%, transparent);
+  stroke: var(--ochre);
+  stroke-dasharray: none;
+}
+
+.rtraj-landmark {
+  fill: var(--ochre);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.rtraj-landmark-hint {
+  fill: var(--ochre);
+  font: 500 9.5px/1 Inter, ui-sans-serif, sans-serif;
+  paint-order: stroke;
+  stroke: #fcfdfd;
+  stroke-width: 3px;
+}
+
+.rtraj-landmark-lbl {
+  fill: var(--ochre);
+  font: italic 16px/1 "Latin Modern Roman", Georgia, serif;
+}
+
+.riccati-status {
+  margin: 0;
+  padding: 0.75rem 0 0.9rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--ink);
+  font: 400 0.98rem/1.5 "Latin Modern Roman", Georgia, serif;
+}
+
+@media (max-width: 960px) {
+  .riccati-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  .riccati-story {
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 1080px) {
+  .section-header-tufte {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .tufte-margin-note {
+    padding-left: 0.85rem;
+    max-width: 64ch;
+  }
 }
 
 @media (max-width: 780px) {

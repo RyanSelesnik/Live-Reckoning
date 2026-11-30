@@ -127,7 +127,7 @@
     [0.25, .5, .75].forEach(y => { ctx.beginPath(); ctx.moveTo(0, h*y); ctx.lineTo(w, h*y); ctx.stroke(); });
 
     const tracks = new Map();
-    for (let k = Math.max(0, frame - 7); k <= frame; k++) {
+    for (let k = Math.max(0, frame - 18); k <= frame; k++) {
       motion.features[k].forEach(f => {
         if (!tracks.has(f[0])) tracks.set(f[0], []);
         tracks.get(f[0]).push([f[1] / 640 * w, f[2] / 480 * h, k]);
@@ -136,9 +136,14 @@
     tracks.forEach((track, id) => {
       const rank = selected.findIndex(x => x.id === id);
       const current = track[track.length - 1][2] === frame;
-      if (rank >= 0 && track.length > 1) {
-        ctx.strokeStyle = highlight[rank]; ctx.globalAlpha = .45; ctx.lineWidth = 1.5; ctx.beginPath();
-        track.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.globalAlpha = 1;
+      if (track.length > 1) {
+        ctx.strokeStyle = rank >= 0 ? highlight[rank] : "#74878d";
+        ctx.globalAlpha = rank >= 0 ? 0.7 : 0.22;
+        ctx.lineWidth = rank >= 0 ? 2 : 1;
+        ctx.beginPath();
+        track.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+        ctx.stroke();
+        ctx.globalAlpha = 1;
       }
       if (current) {
         const p = track[track.length - 1];
