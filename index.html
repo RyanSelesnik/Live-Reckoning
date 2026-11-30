@@ -13,7 +13,7 @@
     <title>Live Reckoning: Moving to Observe, Observing to be Sure</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css" integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX" crossorigin="anonymous">
-    <link rel="stylesheet" href="styles.css?v=20261130-riccati-2">
+    <link rel="stylesheet" href="styles.css?v=20261130-five-act">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js" integrity="sha384-+7Keh381hSkXmXqnjC0JBM/kzsN6TFj+wMKychSLjTvJ8/0ElMde2uKl8i6p6Buj" crossorigin="anonymous"></script>
     <script defer src="math.js?v=20260914-katex-all-math"></script>
     <script src="motion-data.js" defer></script>
@@ -21,7 +21,6 @@
     <script src="optimization-data.js?v=20260913-formulation-2" defer></script>
     <script src="monte-carlo-data.js?v=20260913-formulation-2" defer></script>
     <script src="diagram.js?v=20260922-editable-svg" defer></script>
-    <script src="dead-reckoning.js?v=20261130-path-fix" defer></script>
     <script src="parallax-demo.js?v=20261130-auto" defer></script>
     <script src="feature-correspondence.js?v=20261130-trails" defer></script>
     <script src="vendor/three.min.js" defer></script>
@@ -35,10 +34,9 @@
     <header class="site-header">
       <a class="author" href="#top" aria-label="Return to the top">Ryan Selesnik</a>
       <nav aria-label="Project sections">
-        <a href="#background">Drift</a>
-        <a href="#sensing">Sensing</a>
-        <a href="#viewpoint">Observability</a>
+        <a href="#viewpoint">Mechanism</a>
         <a href="#observations">OpenVINS</a>
+        <a href="#riccati-story">How to move</a>
         <a href="#experiment">Planner</a>
         <a href="#results">Validation</a>
       </nav>
@@ -46,45 +44,30 @@
     </header>
 
     <main id="top">
+      <!-- ACT 0: HERO HOOK -->
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <div class="hero-title-group">
             <h1 id="hero-title">Live Reckoning</h1>
             <p class="hero-subtitle">Moving to Observe, Observing to be Sure</p>
-            <p class="hero-deck">How quadrotor motion affects monocular visual–inertial estimation, and how a trajectory planner can trade a bounded amount of extra motion for lower position uncertainty.</p>
+            <p class="hero-deck">Monocular visual–inertial accuracy depends on how a quadrotor moves; a differentiable covariance planner can trade bounded extra motion for lower position uncertainty.</p>
           </div>
           <div class="hero-meta">
             <p class="hero-byline"><a href="https://github.com/RyanSelesnik">Ryan Selesnik</a> · MSc Control and Optimisation · Imperial College London · 2026 · Supervised by Dr David Boyle</p>
             <div class="hero-links" aria-label="Project resources">
               <a href="https://github.com/RyanSelesnik/Live-Reckoning-Code">Research code</a>
               <a href="https://github.com/RyanSelesnik/Live-Reckoning">Page source</a>
-              <a href="#report-results">Results</a>
-              <a href="#experiment">Trajectory planner</a>
+              <a href="#experiment">Planner</a>
+              <a href="#results">Validation</a>
               <a href="#citation">BibTeX</a>
             </div>
           </div>
         </div>
 
-        <div class="project-summary-inline" aria-label="Thesis summary and contributions">
-          <div class="abstract-copy">
-            <h2>Summary</h2>
-            <p>Visual–inertial navigation (VINS) estimates a vehicle's trajectory by fusing inertial measurements (IMU) with tracked camera features. Because the sensor geometry depends on how the vehicle moves, two paths between the same endpoints can yield very different estimation accuracy.</p>
-            <p>This thesis pairs two studies: an evaluation of four prescribed trajectories across 20 paired monocular OpenVINS simulations, and a constrained trajectory planner that minimises predicted horizontal position covariance using a reduced differentiable belief model, tested in 200 nonlinear EKF trials.</p>
-          </div>
-          <div class="contribution-list">
-            <h2>Contributions</h2>
-            <ol>
-              <li>Quantified how prescribed lateral and 3D oscillatory motion changes OpenVINS position error and reported covariance relative to nominal straight flight.</li>
-              <li>Formulated a differentiable 18-state covariance rollout inside a constrained quadrotor trajectory optimiser with an explicit relative motion budget.</li>
-              <li>Validated the saved minimum-covariance plans against empirical error and filter consistency in 200 matched-noise EKF Monte Carlo trials.</li>
-            </ol>
-          </div>
-        </div>
-
         <div class="chase-study hero-chase" aria-label="Recorded OpenVINS follow views">
           <header class="chase-heading">
-            <h2>Recorded OpenVINS comparison</h2>
-            <p>Paired monocular simulations from the same estimator and random seed, differing only in the prescribed vehicle path. Scrub the timeline to watch the straight-flight estimate drift from truth while the 3D oscillatory run stays close to its trajectory.</p>
+            <h2>Same estimator, same world—different path</h2>
+            <p>Paired monocular OpenVINS runs from the same seed. Drag the error sparkline below to compare straight flight against 3D oscillation.</p>
           </header>
           <div class="chase-grid">
             <article class="chase-case" data-chase="straight">
@@ -117,177 +100,120 @@
             <svg id="hero-error-sparkline" viewBox="0 0 960 68" role="img" aria-label="3D position error over time for nominal cruise versus 3D oscillation. Click or drag horizontally to scrub playback."></svg>
           </div>
           <p class="chase-key"><i class="truth-key"></i>truth <i class="estimate-key"></i>estimate <i class="covariance-key"></i>95% position covariance</p>
-          <p class="chase-qualification">Each viewport displays instantaneous error for one saved seed; the headline numbers below average complete trajectories across 20 paired monocular runs.</p>
         </div>
 
         <aside class="headline-result" aria-label="Headline experimental result">
           <p><strong>72.8% lower mean position error</strong> for 3D oscillation than nominal cruise (0.6712 m → 0.1828 m).</p>
           <dl>
-            <div><dt>OpenVINS study</dt><dd>20 paired monocular simulations</dd></div>
+            <div><dt>OpenVINS study</dt><dd>20 paired monocular runs</dd></div>
             <div><dt>Reported uncertainty</dt><dd>~51% lower mean covariance</dd></div>
-            <div><dt>Trajectory planner</dt><dd>up to 87.8% lower predicted cost</dd></div>
+            <div><dt>Trajectory planner</dt><dd>up to 87.8% lower planned cost</dd></div>
           </dl>
         </aside>
       </section>
 
-      <section class="gps-denied" id="background" aria-labelledby="gps-denied-title">
-        <div class="gps-denied-copy">
-          <h2 id="gps-denied-title">Why inertial estimates drift</h2>
-          <p>An IMU reports angular velocity and specific force rather than absolute position. Integrating noisy, biased measurements over time causes small step errors to compound into unbounded position drift and a widening uncertainty ellipse until an external measurement corrects the state.</p>
-        </div>
-        <div class="dead-reckoning-visual">
-          <div class="dead-reckoning-controls">
-            <button type="button" data-dead-reckoning-play>Pause</button>
-            <input type="range" data-dead-reckoning-scrub min="0" max="100" step="0.5" value="18" aria-label="Dead reckoning timeline">
+      <!-- ACT 1: PHYSICAL MECHANISM -->
+      <section class="parallax-story" id="viewpoint" aria-labelledby="viewpoint-title">
+        <div class="tufte-split">
+          <div class="tufte-split-copy">
+            <h2 id="viewpoint-title">Why sideways motion resolves depth</h2>
+            <p>An IMU integrates noisy rates and drifts; a single camera pixel pins a landmark only to a narrow angular wedge (±1 px), leaving distance open. Watch <em>view 2</em> move along the ray—then sideways—or drag it yourself.</p>
+            <p class="tufte-inline-note">Illustrative pinhole geometry with known displacement and fixed heading.</p>
           </div>
-          <svg viewBox="0 0 900 430" role="img" aria-labelledby="dead-reckoning-svg-title dead-reckoning-svg-description">
-            <title id="dead-reckoning-svg-title">Dead reckoning accumulates motion-measurement error</title>
-            <desc id="dead-reckoning-svg-description">A true trajectory and a position estimated from successive motion measurements begin together and gradually diverge. The estimate's uncertainty grows until visual features provide a correcting observation.</desc>
 
-            <defs>
-              <marker id="dead-reckoning-arrow" markerWidth="7" markerHeight="7" refX="5.8" refY="3.5" orient="auto" markerUnits="strokeWidth">
-                <path d="M0 0 L7 3.5 L0 7 Z" />
-              </marker>
-            </defs>
-
-            <path class="dead-reckoning-ribbon" />
-            <path class="dead-reckoning-guide true-guide" d="M82 304 C230 298 268 203 414 220 S650 304 812 186" />
-            <path class="dead-reckoning-guide estimate-guide" d="M82 304 C226 292 288 180 430 176 S662 201 812 112" />
-
-            <g class="dead-reckoning-features" aria-hidden="true">
-              <circle cx="830" cy="70" r="5" />
-              <circle cx="856" cy="218" r="5" />
-              <path d="M817 58 L843 82 M843 58 L817 82 M843 205 L869 231 M869 205 L843 231" />
-            </g>
-            <g class="dead-reckoning-rays" aria-hidden="true">
-              <line x2="830" y2="70" />
-              <line x2="856" y2="218" />
-            </g>
-
-            <ellipse class="dead-reckoning-uncertainty" />
-            <line class="dead-reckoning-error" />
-            <line class="dead-reckoning-correction" marker-end="url(#dead-reckoning-arrow)" />
-
-            <g class="dead-reckoning-start">
-              <circle cx="82" cy="304" r="7" />
-              <text x="82" y="338">known position</text>
-            </g>
-            <g class="dead-reckoning-true">
-              <circle r="7" />
-              <text>true</text>
-            </g>
-            <g class="dead-reckoning-estimate">
-              <circle r="7" />
-              <text>estimate</text>
-            </g>
-
-            <g class="dead-reckoning-steps" aria-hidden="true"></g>
-            <path class="dead-reckoning-time" d="M82 378 H812" marker-end="url(#dead-reckoning-arrow)" />
-            <text class="dead-reckoning-time-label" x="825" y="383">time</text>
-          </svg>
-          <p class="dead-reckoning-status" aria-live="polite">Begin from a known position.</p>
-        </div>
-      </section>
-
-      <section class="sensing-story" id="sensing" aria-labelledby="sensing-title">
-        <header class="section-prose">
-          <h2 id="sensing-title">Combining IMU propagation with camera updates</h2>
-          <p>A visual–inertial estimator propagates vehicle pose and velocity at high rate using the IMU, then updates that estimate by comparing where tracked landmarks project in the camera image against their predicted pixel coordinates. Select a sensing path below to inspect each measurement model.</p>
-        </header>
-
-        <figure class="diagram-frame" id="system-figure" data-focus="all">
-          <div class="diagram-tools" aria-label="Highlight a sensing path">
-            <button type="button" data-focus-button="all" aria-pressed="true">Together</button>
-            <button type="button" data-focus-button="imu" aria-pressed="false">IMU</button>
-            <button type="button" data-focus-button="camera" aria-pressed="false">Camera</button>
-          </div>
-          <div class="diagram-scroll">
-            <div id="system-diagram-slot" data-src="assets/system-diagram.svg">
-              <a href="assets/system-diagram.svg">Open the system diagram</a>
+          <figure class="parallax-frame" aria-labelledby="view-demo-title">
+            <div class="parallax-toolbar">
+              <span id="view-demo-title">Two ±1 px viewing wedges and competing depths</span>
+              <div class="parallax-actions">
+                <output id="parallax-metric" class="parallax-metric">lateral shift 1.2 m · overlap 15%</output>
+                <button type="button" id="view-demo-play" class="control-btn">Pause</button>
+                <button type="button" id="view-demo-reset" class="control-btn">Align on ray</button>
+              </div>
             </div>
-          </div>
-          <figcaption class="diagram-caption">
-            <p data-caption="imu"><strong>IMU</strong> measures body-frame specific force (<span data-tex="inline">\mathbf f_B</span>, rotated into world frame via <span data-tex="inline">\mathbf R_{WB}\mathbf f_B</span> against gravity <span data-tex="inline">\mathbf g_W</span>) and angular rate (<span data-tex="inline">\boldsymbol\omega_B</span>).</p>
-            <p data-caption="camera"><strong>Camera</strong> projects a 3D world landmark (<span data-tex="inline">\boldsymbol\ell^W</span>) along the optical axis onto a 2D image pixel (<span data-tex="inline">\mathbf z=(u,v)</span>).</p>
-          </figcaption>
-        </figure>
-      </section>
+            <div class="parallax-scroll">
+              <svg id="view-demo" viewBox="0 0 960 420" role="group" aria-label="Draggable camera with uncertainty wedges and two possible feature depths with their predicted image positions">
+                <defs>
+                  <pattern id="world-grid" width="64" height="64" patternUnits="userSpaceOnUse">
+                    <path d="M64 0H0V64" fill="none" stroke="#eceff0" stroke-width="1" />
+                  </pattern>
+                  <clipPath id="image-clip">
+                    <rect x="690" y="72" width="224" height="288" rx="2" />
+                  </clipPath>
+                </defs>
+                <text x="24" y="33" class="parallax-panel-title">World (top-down)</text>
+                <rect x="20" y="52" width="570" height="330" fill="url(#world-grid)" stroke="#e2e5e6" stroke-width="1" />
+                <path id="camera-field" class="parallax-fov" />
+                <polygon id="wedge-1" class="parallax-wedge wedge-initial" />
+                <polygon id="wedge-2" class="parallax-wedge wedge-current" />
+                <polygon id="wedge-overlap" class="parallax-overlap" />
+                <line id="ray-a" class="parallax-ray ray-near" x2="350" y2="190" />
+                <line id="ray-b" class="parallax-ray ray-far" x2="350" y2="95" />
+                <g class="camera-origin" aria-hidden="true">
+                  <circle cx="350" cy="315" r="7" />
+                  <text x="350" y="341" text-anchor="middle" class="parallax-origin-label">view 1</text>
+                </g>
+                <circle cx="350" cy="190" r="8.5" class="landmark-near" />
+                <text x="368" y="195" class="parallax-label landmark-label">near?</text>
+                <circle cx="350" cy="95" r="12" class="landmark-far" />
+                <text x="372" y="100" class="parallax-label landmark-label">far?</text>
+                <g id="camera-handle" tabindex="0" role="button" aria-label="Camera position. Drag or use arrow keys to move.">
+                  <circle class="camera-hit" r="29" />
+                  <circle class="camera-body" r="15" />
+                  <path class="camera-direction" d="M-8 -14 L0 -26 L8 -14" />
+                  <circle r="3" fill="#ffffff" />
+                </g>
+                <text id="camera-caption" class="parallax-label camera-caption">view 2 (drag)</text>
 
-      <section class="parallax-story tufte-split" id="viewpoint" aria-labelledby="viewpoint-title">
-        <div class="tufte-split-copy">
-          <h2 id="viewpoint-title">Depth ambiguity and the role of sideways motion</h2>
-          <p>A single monocular pixel constrains a landmark only to a narrow angular wedge (±1 px around the viewing ray), leaving depth open. Watch <em>view 2</em> move straight along the ray—the overlap stays stretched and both hypotheses project to one pixel—then glide sideways to cross the wedges into a tight diamond.</p>
-          <p class="tufte-inline-note">Drag <em>view 2</em> yourself at any time to take over. Illustrative pinhole geometry with known displacement and fixed heading.</p>
+                <text x="690" y="33" class="parallax-panel-title">Predicted image</text>
+                <rect x="690" y="72" width="224" height="288" rx="2" fill="#fafafa" stroke="#ccd1d3" stroke-width="1.2" />
+                <g clip-path="url(#image-clip)">
+                  <path d="M802 72V360 M690 216H914" stroke="#e2e5e6" stroke-width="1" />
+                  <circle id="pixel-b" cy="216" r="13" class="landmark-far" />
+                  <circle id="pixel-a" cy="216" r="7.5" class="landmark-near" />
+                </g>
+                <text x="704" y="102" class="parallax-image-caption">horizontal image coordinate</text>
+                <text id="pixel-a-label" y="184" class="parallax-label landmark-label">near?</text>
+                <text id="pixel-b-label" y="262" class="parallax-label landmark-label">far?</text>
+                <text x="802" y="390" text-anchor="middle" class="parallax-image-caption">image plane</text>
+              </svg>
+            </div>
+            <p class="parallax-status" id="view-state" aria-live="polite">Wide sideways motion crosses the ±1 px wedges at an angle, collapsing depth uncertainty into a tight diamond.</p>
+          </figure>
         </div>
 
-        <figure class="parallax-frame" aria-labelledby="view-demo-title">
-          <div class="parallax-toolbar">
-            <span id="view-demo-title">Two ±1 px viewing wedges and competing depths</span>
-            <div class="parallax-actions">
-              <output id="parallax-metric" class="parallax-metric">lateral shift 1.2 m · overlap 15%</output>
-              <button type="button" id="view-demo-play" class="control-btn">Pause</button>
-              <button type="button" id="view-demo-reset" class="control-btn">Align on ray</button>
+        <details class="sensing-disclosure" id="sensing">
+          <summary>
+            <strong>IMU &amp; camera measurement diagram</strong>
+            <span class="summary-toggle"><span class="when-closed">Show coordinate frames and sensor paths</span><span class="when-open">Hide diagram</span></span>
+          </summary>
+          <figure class="diagram-frame" id="system-figure" data-focus="all">
+            <div class="diagram-tools" aria-label="Highlight a sensing path">
+              <button type="button" data-focus-button="all" aria-pressed="true">Together</button>
+              <button type="button" data-focus-button="imu" aria-pressed="false">IMU</button>
+              <button type="button" data-focus-button="camera" aria-pressed="false">Camera</button>
             </div>
-          </div>
-          <div class="parallax-scroll">
-            <svg id="view-demo" viewBox="0 0 960 420" role="group" aria-label="Draggable camera with uncertainty wedges and two possible feature depths with their predicted image positions">
-              <defs>
-                <pattern id="world-grid" width="64" height="64" patternUnits="userSpaceOnUse">
-                  <path d="M64 0H0V64" fill="none" stroke="#eceff0" stroke-width="1" />
-                </pattern>
-                <clipPath id="image-clip">
-                  <rect x="690" y="72" width="224" height="288" rx="2" />
-                </clipPath>
-              </defs>
-              <text x="24" y="33" class="parallax-panel-title">World (top-down)</text>
-              <rect x="20" y="52" width="570" height="330" fill="url(#world-grid)" stroke="#e2e5e6" stroke-width="1" />
-              <path id="camera-field" class="parallax-fov" />
-              <polygon id="wedge-1" class="parallax-wedge wedge-initial" />
-              <polygon id="wedge-2" class="parallax-wedge wedge-current" />
-              <polygon id="wedge-overlap" class="parallax-overlap" />
-              <line id="ray-a" class="parallax-ray ray-near" x2="350" y2="190" />
-              <line id="ray-b" class="parallax-ray ray-far" x2="350" y2="95" />
-              <g class="camera-origin" aria-hidden="true">
-                <circle cx="350" cy="315" r="7" />
-                <text x="350" y="341" text-anchor="middle" class="parallax-origin-label">view 1</text>
-              </g>
-              <circle cx="350" cy="190" r="8.5" class="landmark-near" />
-              <text x="368" y="195" class="parallax-label landmark-label">near?</text>
-              <circle cx="350" cy="95" r="12" class="landmark-far" />
-              <text x="372" y="100" class="parallax-label landmark-label">far?</text>
-              <g id="camera-handle" tabindex="0" role="button" aria-label="Camera position. Drag or use arrow keys to move.">
-                <circle class="camera-hit" r="29" />
-                <circle class="camera-body" r="15" />
-                <path class="camera-direction" d="M-8 -14 L0 -26 L8 -14" />
-                <circle r="3" fill="#ffffff" />
-              </g>
-              <text id="camera-caption" class="parallax-label camera-caption">view 2 (drag)</text>
-
-              <text x="690" y="33" class="parallax-panel-title">Predicted image</text>
-              <rect x="690" y="72" width="224" height="288" rx="2" fill="#fafafa" stroke="#ccd1d3" stroke-width="1.2" />
-              <g clip-path="url(#image-clip)">
-                <path d="M802 72V360 M690 216H914" stroke="#e2e5e6" stroke-width="1" />
-                <circle id="pixel-b" cy="216" r="13" class="landmark-far" />
-                <circle id="pixel-a" cy="216" r="7.5" class="landmark-near" />
-              </g>
-              <text x="704" y="102" class="parallax-image-caption">horizontal image coordinate</text>
-              <text id="pixel-a-label" y="184" class="parallax-label landmark-label">near?</text>
-              <text id="pixel-b-label" y="262" class="parallax-label landmark-label">far?</text>
-              <text x="802" y="390" text-anchor="middle" class="parallax-image-caption">image plane</text>
-            </svg>
-          </div>
-          <p class="parallax-status" id="view-state" aria-live="polite">Along the original ray, both ±1 px wedges overlap into a long sliver—depth remains unconstrained.</p>
-        </figure>
+            <div class="diagram-scroll">
+              <div id="system-diagram-slot" data-src="assets/system-diagram.svg">
+                <a href="assets/system-diagram.svg">Open the system diagram</a>
+              </div>
+            </div>
+            <figcaption class="diagram-caption">
+              <p data-caption="imu"><strong>IMU</strong> measures body-frame specific force (<span data-tex="inline">\mathbf f_B</span>, rotated via <span data-tex="inline">\mathbf R_{WB}\mathbf f_B</span> against gravity <span data-tex="inline">\mathbf g_W</span>) and angular rate (<span data-tex="inline">\boldsymbol\omega_B</span>).</p>
+              <p data-caption="camera"><strong>Camera</strong> projects a 3D world landmark (<span data-tex="inline">\boldsymbol\ell^W</span>) along the optical axis onto a 2D pixel (<span data-tex="inline">\mathbf z=(u,v)</span>).</p>
+            </figcaption>
+          </figure>
+        </details>
       </section>
 
+      <!-- ACT 2: EMPIRICAL EVIDENCE IN OPENVINS -->
       <section class="feature-study" id="observations" aria-labelledby="feature-study-title">
         <div class="section-header-tufte">
           <header class="section-prose">
-            <h2 id="feature-study-title">How motion changes feature tracks in OpenVINS</h2>
-            <p>Each row pairs the fixed landmark map (left) with reconstructed camera image positions (right) for a recorded monocular run. Follow the three highlighted tracks: during straight nominal cruise, features expand nearly radially from the image centre; under 3D oscillation, sideways and vertical motion sweeps those same landmarks across the image plane and strengthens triangulation.</p>
+            <h2 id="feature-study-title">Evidence across 20 paired OpenVINS runs</h2>
+            <p>On the same landmark map, straight flight expands pixels radially from the image centre; 3D oscillation sweeps those same features across the sensor and cuts mean position error by 72.8%.</p>
           </header>
           <aside class="tufte-margin-note">
-            <p>Recorded OpenVINS feature IDs; image positions reconstructed from saved camera pose and calibration.</p>
+            <p>Recorded OpenVINS feature IDs; image trails reconstructed from saved pose and calibration.</p>
           </aside>
         </div>
 
@@ -301,94 +227,55 @@
           <span>Fixed map</span><span>Image plane</span>
         </div>
         <div id="feature-rows"></div>
-      </section>
 
-      <section class="report-results" id="report-results" aria-labelledby="report-results-title">
-        <header class="section-prose">
-          <h2 id="report-results-title">Experimental results across trajectories and landmark layouts</h2>
-          <p>Four prescribed trajectories were evaluated over 20 paired monocular OpenVINS simulations using identical random seeds and feature maps. In the trajectory planning study, the largest tested motion allowance (<span data-tex="inline">\varepsilon = 3</span>) reduced predicted covariance sharply for a single centred landmark, with smaller relative gains once multiple well-separated landmarks already constrained the geometry.</p>
-        </header>
-
-        <div class="report-result-grid">
-          <article>
-            <h3>OpenVINS prescribed trajectories (20 paired runs)</h3>
-            <div class="table-scroll">
-              <table class="tufte-results-table">
-                <thead><tr><th>Path</th><th>Trajectory</th><th>Mean cov.</th><th>Mean ATE</th></tr></thead>
-                <tbody>
-                  <tr>
-                    <td class="glyph-cell"><svg class="path-glyph" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><line x1="4" y1="10" x2="52" y2="10" stroke="#182126" stroke-width="1.6"/><circle cx="4" cy="10" r="2" fill="#182126"/><circle cx="52" cy="10" r="2" fill="#182126"/></svg></td>
-                    <th>Nominal cruise</th>
-                    <td>0.1730 m²</td>
-                    <td class="bar-cell"><span class="inline-bar-val">0.6712 m</span><span class="inline-bar"><i style="--pct: 100%"></i></span></td>
-                  </tr>
-                  <tr>
-                    <td class="glyph-cell"><svg class="path-glyph" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><line x1="4" y1="10" x2="52" y2="10" stroke="#ccd1d3" stroke-width="1" stroke-dasharray="2 2"/><path d="M4 10 Q28 1 52 10" fill="none" stroke="#426b78" stroke-width="1.6"/><circle cx="4" cy="10" r="1.8" fill="#182126"/><circle cx="52" cy="10" r="1.8" fill="#182126"/></svg></td>
-                    <th>Lateral excursion</th>
-                    <td>0.1205 m²</td>
-                    <td class="bar-cell"><span class="inline-bar-val">0.3208 m</span><span class="inline-bar"><i class="bar-accent" style="--pct: 47.8%"></i></span></td>
-                  </tr>
-                  <tr>
-                    <td class="glyph-cell"><svg class="path-glyph" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><line x1="4" y1="10" x2="52" y2="10" stroke="#ccd1d3" stroke-width="1" stroke-dasharray="2 2"/><path d="M4 10 C12 2 18 18 28 10 C38 2 44 18 52 10" fill="none" stroke="#426b78" stroke-width="1.6"/><circle cx="4" cy="10" r="1.8" fill="#182126"/><circle cx="52" cy="10" r="1.8" fill="#182126"/></svg></td>
-                    <th>Lateral oscillation</th>
-                    <td>0.0855 m²</td>
-                    <td class="bar-cell"><span class="inline-bar-val">0.1826 m</span><span class="inline-bar"><i class="bar-accent" style="--pct: 27.2%"></i></span></td>
-                  </tr>
-                  <tr>
-                    <td class="glyph-cell"><svg class="path-glyph" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><path d="M4 11 C13 17 21 5 28 11 C36 17 44 5 52 11" fill="none" stroke="#98724b" stroke-width="1.1" stroke-dasharray="2 2" opacity="0.8"/><path d="M4 10 C12 2 18 18 28 10 C38 2 44 18 52 10" fill="none" stroke="#426b78" stroke-width="1.7"/><circle cx="4" cy="10" r="1.8" fill="#182126"/><circle cx="52" cy="10" r="1.8" fill="#182126"/></svg></td>
-                    <th>3D oscillation</th>
-                    <td>0.0848 m²</td>
-                    <td class="bar-cell"><span class="inline-bar-val">0.1828 m</span><span class="inline-bar"><i class="bar-accent" style="--pct: 27.2%"></i></span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </article>
-          <article>
-            <h3>Covariance planner at <span data-tex="inline">\varepsilon = 3</span></h3>
-            <div class="table-scroll">
-              <table class="tufte-results-table">
-                <thead><tr><th>Layout</th><th>Landmarks</th><th>Baseline</th><th>Reduction</th></tr></thead>
-                <tbody>
-                  <tr>
-                    <td class="glyph-cell"><svg class="layout-glyph" viewBox="0 0 42 20" width="42" height="20" aria-hidden="true"><line x1="4" y1="10" x2="26" y2="10" stroke="#58636a" stroke-width="1.2"/><path d="M23 7.5 L27 10 L23 12.5" fill="none" stroke="#58636a" stroke-width="1.1"/><circle cx="35" cy="10" r="2.7" fill="#426b78"/></svg></td>
-                    <th>Centred</th>
-                    <td>0.292 m²</td>
-                    <td class="bar-cell"><span class="inline-bar-val">87.8%</span><span class="inline-bar"><i class="bar-accent" style="--pct: 87.8%"></i></span></td>
-                  </tr>
-                  <tr>
-                    <td class="glyph-cell"><svg class="layout-glyph" viewBox="0 0 42 20" width="42" height="20" aria-hidden="true"><line x1="4" y1="10" x2="26" y2="10" stroke="#58636a" stroke-width="1.2"/><path d="M23 7.5 L27 10 L23 12.5" fill="none" stroke="#58636a" stroke-width="1.1"/><circle cx="33" cy="4.5" r="2.7" fill="#98724b"/></svg></td>
-                    <th>Left-offset</th>
-                    <td>0.0804 m²</td>
-                    <td class="bar-cell"><span class="inline-bar-val">62.9%</span><span class="inline-bar"><i class="bar-accent" style="--pct: 62.9%"></i></span></td>
-                  </tr>
-                  <tr>
-                    <td class="glyph-cell"><svg class="layout-glyph" viewBox="0 0 42 20" width="42" height="20" aria-hidden="true"><line x1="4" y1="10" x2="26" y2="10" stroke="#58636a" stroke-width="1.2"/><path d="M23 7.5 L27 10 L23 12.5" fill="none" stroke="#58636a" stroke-width="1.1"/><circle cx="33" cy="4.5" r="2.4" fill="#426b78"/><circle cx="33" cy="15.5" r="2.4" fill="#426b78"/></svg></td>
-                    <th>Left–right pair</th>
-                    <td>0.0109 m²</td>
-                    <td class="bar-cell"><span class="inline-bar-val">20.4%</span><span class="inline-bar"><i style="--pct: 20.4%"></i></span></td>
-                  </tr>
-                  <tr>
-                    <td class="glyph-cell"><svg class="layout-glyph" viewBox="0 0 42 20" width="42" height="20" aria-hidden="true"><line x1="4" y1="10" x2="26" y2="10" stroke="#58636a" stroke-width="1.2"/><path d="M23 7.5 L27 10 L23 12.5" fill="none" stroke="#58636a" stroke-width="1.1"/><circle cx="33" cy="4" r="2.2" fill="#426b78"/><circle cx="36" cy="10" r="2.2" fill="#426b78"/><circle cx="33" cy="16" r="2.2" fill="#426b78"/></svg></td>
-                    <th>Centre–left–right</th>
-                    <td>0.00929 m²</td>
-                    <td class="bar-cell"><span class="inline-bar-val">22.1%</span><span class="inline-bar"><i style="--pct: 22.1%"></i></span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </article>
+        <div class="inline-results-block" id="report-results">
+          <div class="inline-results-head">
+            <h3>Prescribed trajectories in OpenVINS (20 paired monocular runs)</h3>
+            <p>Identical seeds and feature maps; only the prescribed motion changes.</p>
+          </div>
+          <div class="table-scroll">
+            <table class="tufte-results-table">
+              <thead><tr><th>Path</th><th>Trajectory</th><th>Mean cov.</th><th>Mean ATE</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="glyph-cell"><svg class="path-glyph" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><line x1="4" y1="10" x2="52" y2="10" stroke="#182126" stroke-width="1.6"/><circle cx="4" cy="10" r="2" fill="#182126"/><circle cx="52" cy="10" r="2" fill="#182126"/></svg></td>
+                  <th>Nominal cruise</th>
+                  <td>0.1730 m²</td>
+                  <td class="bar-cell"><span class="inline-bar-val">0.6712 m</span><span class="inline-bar"><i style="--pct: 100%"></i></span></td>
+                </tr>
+                <tr>
+                  <td class="glyph-cell"><svg class="path-glyph" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><line x1="4" y1="10" x2="52" y2="10" stroke="#ccd1d3" stroke-width="1" stroke-dasharray="2 2"/><path d="M4 10 Q28 1 52 10" fill="none" stroke="#426b78" stroke-width="1.6"/><circle cx="4" cy="10" r="1.8" fill="#182126"/><circle cx="52" cy="10" r="1.8" fill="#182126"/></svg></td>
+                  <th>Lateral excursion</th>
+                  <td>0.1205 m²</td>
+                  <td class="bar-cell"><span class="inline-bar-val">0.3208 m</span><span class="inline-bar"><i class="bar-accent" style="--pct: 47.8%"></i></span></td>
+                </tr>
+                <tr>
+                  <td class="glyph-cell"><svg class="path-glyph" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><line x1="4" y1="10" x2="52" y2="10" stroke="#ccd1d3" stroke-width="1" stroke-dasharray="2 2"/><path d="M4 10 C12 2 18 18 28 10 C38 2 44 18 52 10" fill="none" stroke="#426b78" stroke-width="1.6"/><circle cx="4" cy="10" r="1.8" fill="#182126"/><circle cx="52" cy="10" r="1.8" fill="#182126"/></svg></td>
+                  <th>Lateral oscillation</th>
+                  <td>0.0855 m²</td>
+                  <td class="bar-cell"><span class="inline-bar-val">0.1826 m</span><span class="inline-bar"><i class="bar-accent" style="--pct: 27.2%"></i></span></td>
+                </tr>
+                <tr>
+                  <td class="glyph-cell"><svg class="path-glyph" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><path d="M4 11 C13 17 21 5 28 11 C36 17 44 5 52 11" fill="none" stroke="#98724b" stroke-width="1.1" stroke-dasharray="2 2" opacity="0.8"/><path d="M4 10 C12 2 18 18 28 10 C38 2 44 18 52 10" fill="none" stroke="#426b78" stroke-width="1.7"/><circle cx="4" cy="10" r="1.8" fill="#182126"/><circle cx="52" cy="10" r="1.8" fill="#182126"/></svg></td>
+                  <th>3D oscillation</th>
+                  <td>0.0848 m²</td>
+                  <td class="bar-cell"><span class="inline-bar-val">0.1828 m</span><span class="inline-bar"><i class="bar-accent" style="--pct: 27.2%"></i></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
+      <!-- ACT 3A: LINKED RICCATI RECURSION & DIFFERENTIATION -->
       <section class="riccati-story" id="riccati-story" aria-labelledby="riccati-title">
         <div class="section-header-tufte">
           <header class="section-prose">
-            <h2 id="riccati-title">How the planner differentiates uncertainty</h2>
-            <p>Inside the optimiser, a candidate path unrolls a finite-horizon Kalman–Riccati recursion: each knot predicts covariance growth from IMU noise, pinches it along the camera's viewing Jacobian, and sums the ellipses into one scalar cost <span data-tex="inline">J_P</span>. Because every matrix step is smooth, reverse-mode differentiation flows straight back through the graph to tell each knot which way to bend.</p>
+            <h2 id="riccati-title">How to move to minimise uncertainty</h2>
+            <p>Unroll the Kalman–Riccati recursion along a path, sum the posterior ellipses into <span data-tex="inline">J_P</span>, and differentiate backwards to see which way each knot should bend. Step through the 4 stages, hover any equation, or drag any knot or landmark <span data-tex="inline">\boldsymbol\ell</span>.</p>
           </header>
           <aside class="tufte-margin-note">
-            <p>Live 2D bearing-only Riccati rollout across 5 knots. Hover any equation or graph node to highlight its geometric counterpart, or drag any knot vertically on the trajectory.</p>
+            <p>Live 2D bearing-only Riccati rollout across 5 knots—the same differentiable mechanism used inside the full quadrotor planner below.</p>
           </aside>
         </div>
 
@@ -407,7 +294,7 @@
                 <button type="button" id="riccati-reset" class="control-btn">Reset</button>
                 <output id="riccati-iter">iter 0</output>
               </div>
-              <output id="riccati-cost-live" class="riccati-cost-live">J_P = 1.69 m²</output>
+              <output id="riccati-cost-live" class="riccati-cost-live">J_P = 1.67 m²</output>
             </div>
           </div>
 
@@ -449,7 +336,7 @@
             </div>
 
             <div class="riccati-visual">
-              <svg id="riccati-traj" viewBox="0 0 640 320" role="group" aria-label="Interactive 2D trajectory with predicted and updated covariance ellipses and gradient pull arrows"></svg>
+              <svg id="riccati-traj" viewBox="0 0 640 320" role="group" aria-label="Interactive 2D trajectory with predicted and updated covariance ellipses, gradient pull arrows, and draggable landmark"></svg>
             </div>
           </div>
 
@@ -457,11 +344,12 @@
         </div>
       </section>
 
+      <!-- ACT 3B: FULL QUADROTOR PLANNER & LANDMARK LAYOUT RESULTS -->
       <section class="optimizer-story" id="experiment" aria-labelledby="optimizer-title">
         <div class="section-header-tufte">
           <header class="section-prose">
-            <h2 id="optimizer-title">Planning trajectories for lower covariance</h2>
-            <p>Instead of prescribing fixed oscillations, the planner minimises predicted horizontal covariance subject to a relative motion budget <span data-tex="inline">(1+\varepsilon)J_{\mathrm{motion}}^\star</span>. At <span class="tangle-scrub" id="optimizer-scrub-eps" tabindex="0" role="slider" aria-label="Drag horizontally to adjust motion allowance epsilon" aria-valuemin="0" aria-valuemax="14" aria-valuenow="5">ε = 0.2</span>, the saved plan achieves <strong id="optimizer-scrub-reduction" class="tangle-out">lower covariance</strong>. Drag <span class="tangle-hint-inline">ε</span> above, or drag directly on the <em>covariance rollout</em> and <em>frontier</em> plots below.</p>
+            <h2 id="optimizer-title">Quadrotor plans under a motion budget</h2>
+            <p>Applied to an 18-state belief rollout under a relative motion budget <span data-tex="inline">(1+\varepsilon)J_{\mathrm{motion}}^\star</span>: at <span class="tangle-scrub" id="optimizer-scrub-eps" tabindex="0" role="slider" aria-label="Drag horizontally to adjust motion allowance epsilon" aria-valuemin="0" aria-valuemax="14" aria-valuenow="5">ε = 0.2</span>, the saved plan achieves <strong id="optimizer-scrub-reduction" class="tangle-out">lower covariance</strong>. Drag <span class="tangle-hint-inline">ε</span>, or drag directly on the rollout and frontier plots.</p>
           </header>
           <aside class="tufte-margin-note">
             <p><span data-tex="inline">\text{predicted mean}=\text{nominal plan};\;\mathbf P\text{ changes}.</span> Controls inspect saved solutions rather than rerunning the optimiser.</p>
@@ -504,12 +392,50 @@
             </figure>
           </div>
         </div>
+
+        <div class="inline-results-block">
+          <div class="inline-results-head">
+            <h3>Planner reductions across landmark layouts at <span data-tex="inline">\varepsilon = 3</span></h3>
+            <p>Single centred landmarks gain most from active motion; multi-landmark layouts already constrain geometry.</p>
+          </div>
+          <div class="table-scroll">
+            <table class="tufte-results-table">
+              <thead><tr><th>Layout</th><th>Landmarks</th><th>Baseline cost</th><th>Predicted reduction</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="glyph-cell"><svg class="layout-glyph" viewBox="0 0 42 20" width="42" height="20" aria-hidden="true"><line x1="4" y1="10" x2="26" y2="10" stroke="#58636a" stroke-width="1.2"/><path d="M23 7.5 L27 10 L23 12.5" fill="none" stroke="#58636a" stroke-width="1.1"/><circle cx="35" cy="10" r="2.7" fill="#426b78"/></svg></td>
+                  <th>Centred</th>
+                  <td>0.292 m²</td>
+                  <td class="bar-cell"><span class="inline-bar-val">87.8%</span><span class="inline-bar"><i class="bar-accent" style="--pct: 87.8%"></i></span></td>
+                </tr>
+                <tr>
+                  <td class="glyph-cell"><svg class="layout-glyph" viewBox="0 0 42 20" width="42" height="20" aria-hidden="true"><line x1="4" y1="10" x2="26" y2="10" stroke="#58636a" stroke-width="1.2"/><path d="M23 7.5 L27 10 L23 12.5" fill="none" stroke="#58636a" stroke-width="1.1"/><circle cx="33" cy="4.5" r="2.7" fill="#98724b"/></svg></td>
+                  <th>Left-offset</th>
+                  <td>0.0804 m²</td>
+                  <td class="bar-cell"><span class="inline-bar-val">62.9%</span><span class="inline-bar"><i class="bar-accent" style="--pct: 62.9%"></i></span></td>
+                </tr>
+                <tr>
+                  <td class="glyph-cell"><svg class="layout-glyph" viewBox="0 0 42 20" width="42" height="20" aria-hidden="true"><line x1="4" y1="10" x2="26" y2="10" stroke="#58636a" stroke-width="1.2"/><path d="M23 7.5 L27 10 L23 12.5" fill="none" stroke="#58636a" stroke-width="1.1"/><circle cx="33" cy="4.5" r="2.4" fill="#426b78"/><circle cx="33" cy="15.5" r="2.4" fill="#426b78"/></svg></td>
+                  <th>Left–right pair</th>
+                  <td>0.0109 m²</td>
+                  <td class="bar-cell"><span class="inline-bar-val">20.4%</span><span class="inline-bar"><i style="--pct: 20.4%"></i></span></td>
+                </tr>
+                <tr>
+                  <td class="glyph-cell"><svg class="layout-glyph" viewBox="0 0 42 20" width="42" height="20" aria-hidden="true"><line x1="4" y1="10" x2="26" y2="10" stroke="#58636a" stroke-width="1.2"/><path d="M23 7.5 L27 10 L23 12.5" fill="none" stroke="#58636a" stroke-width="1.1"/><circle cx="33" cy="4" r="2.2" fill="#426b78"/><circle cx="36" cy="10" r="2.2" fill="#426b78"/><circle cx="33" cy="16" r="2.2" fill="#426b78"/></svg></td>
+                  <th>Centre–left–right</th>
+                  <td>0.00929 m²</td>
+                  <td class="bar-cell"><span class="inline-bar-val">22.1%</span><span class="inline-bar"><i style="--pct: 22.1%"></i></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <details class="formulation-story" id="method">
         <summary class="formulation-heading">
           <span><strong id="formulation-title">Mathematical formulation</strong></span>
-          <span class="summary-toggle"><span class="when-closed">Show dynamics, optimisation programme, constraints, and assumptions</span><span class="when-open">Hide formulation</span></span>
+          <span class="summary-toggle"><span class="when-closed">Show full 18-state dynamics, optimisation programme, and constraints</span><span class="when-open">Hide formulation</span></span>
         </summary>
 
         <div class="formulation-chain" aria-label="Computation from trajectory to estimation objective">
@@ -616,7 +542,7 @@
               <p><span>motion</span><span data-tex="inline">J_{\mathrm{motion}}=h\sum_{k=0}^{N-1}(\lVert\mathbf s_k\rVert^2+0.1\alpha_k^2)</span></p>
               <p><span>reference</span><span data-tex="inline">J_{\mathrm{motion}}^\star</span> is the minimum feasible motion cost solved first</p>
             </div>
-            <p class="formulation-explainer">The nominal plan begins at the current estimate <span data-tex="inline">\hat{\mathbf x}_0</span>. The function <span data-tex="inline">\mathbf g</span> collects all knotwise derivative bounds and camera field-of-view constraints. <span data-tex="inline">\varepsilon</span> grants a relative motion allowance without introducing an arbitrary weighted sum.</p>
+            <p class="formulation-explainer">The nominal plan begins at <span data-tex="inline">\hat{\mathbf x}_0</span>; <span data-tex="inline">\mathbf g</span> collects derivative and camera FOV bounds; <span data-tex="inline">\varepsilon</span> sets a relative motion budget without arbitrary objective weights.</p>
           </article>
 
           <article class="formulation-panel formulation-constraints">
@@ -647,17 +573,18 @@
           </article>
         </div>
 
-        <p class="formulation-source">Implemented in <code>trajectory.py</code>, <code>optimisation.py</code>, <code>belief.py</code>, and the explicit limits in <code>run_landmark_experiment_simple.py</code>.</p>
+        <p class="formulation-source">Implemented in <code>trajectory.py</code>, <code>optimisation.py</code>, <code>belief.py</code>, and <code>run_landmark_experiment_simple.py</code>.</p>
       </details>
 
+      <!-- ACT 4: MONTE CARLO VALIDATION & CODE -->
       <section class="validation-story" id="results" aria-labelledby="validation-title">
         <div class="section-header-tufte">
           <header class="section-prose">
-            <h2 id="validation-title">Validating saved plans in 200 nonlinear EKF trials</h2>
-            <p>Because the planner optimises a linearised, zero-innovation covariance rollout, each saved centred-landmark plan was tested in 200 nonlinear EKF trials with matched noise draws. Select <span data-tex="inline">\varepsilon</span> below to compare empirical horizontal MSE against predicted covariance (left) and check filter consistency via mean horizontal NEES (right).</p>
+            <h2 id="validation-title">Validating saved plans in 200 EKF trials</h2>
+            <p>Each saved centred-landmark plan was tested in 200 nonlinear EKF trials with matched noise draws. Pick <span data-tex="inline">\varepsilon</span> to compare empirical MSE against the planner's prediction (left) and filter consistency via NEES (right).</p>
           </header>
           <aside class="tufte-margin-note">
-            <p><strong>NEES</strong> compares realised error against the filter's own covariance: 2 is well-calibrated for 2D position, while values far above 2 indicate an overconfident filter.</p>
+            <p><strong>NEES</strong> compares realised error against the filter's own covariance: 2 is well-calibrated in 2D; values far above 2 mean the filter is overconfident.</p>
           </aside>
         </div>
 
@@ -690,13 +617,11 @@
         <p class="validation-note"><span><i class="validation-key realised"></i>200-trial MSE <i class="validation-key predicted"></i>planning covariance <i class="validation-key baseline-key"></i>ε = 0 baseline</span></p>
 
         <div class="evidence-summary">
-          <h3 id="evidence-summary-title">Scope and interpretation</h3>
+          <h3 id="evidence-summary-title">Scope</h3>
           <dl>
-            <div><dt>Comparator</dt><dd>Minimum-motion feasible plan (<span data-tex="inline">\varepsilon = 0</span>) under the same boundary and field-of-view constraints.</dd></div>
-            <div><dt>Headline case</dt><dd>Centred landmark, motion allowance <span data-tex="inline">\varepsilon = 3</span>, evaluated over a 5 s horizon.</dd></div>
-            <div><dt>Empirical effect</dt><dd>Running horizontal MSE across the 5 s horizon is 85% lower than the baseline plan (0.2536 m² → 0.0378 m²).</dd></div>
-            <div><dt>Consistency</dt><dd>Mean horizontal NEES is 2.13 against the ideal value of 2 (compared with 3.20 for the <span data-tex="inline">\varepsilon = 0</span> baseline).</dd></div>
-            <div><dt>Limits</dt><dd>Validates that the reduced covariance model ranks these saved plans under matched simulated noise; it does not evaluate closed-loop tracking error or OpenVINS front-end failures.</dd></div>
+            <div><dt>Headline case</dt><dd>Centred landmark at <span data-tex="inline">\varepsilon = 3</span> vs minimum-motion baseline (<span data-tex="inline">\varepsilon = 0</span>) over 5 s.</dd></div>
+            <div><dt>Empirical effect</dt><dd>85% lower running horizontal MSE (0.2536 → 0.0378 m²); mean NEES 2.13 vs 3.20 baseline.</dd></div>
+            <div><dt>Limits</dt><dd>Tests open-loop covariance ranking under matched simulated noise—not closed-loop tracking or OpenVINS front-end failures.</dd></div>
           </dl>
         </div>
       </section>
@@ -704,16 +629,16 @@
       <section class="project-close" id="reproduce" aria-labelledby="reproduce-title">
         <div class="project-close-grid">
           <article>
-            <h2 id="reproduce-title">Code and reproducibility</h2>
-            <p>This repository contains the project page, browser-ready saved experiment outputs, and data-conversion scripts. The planner and OpenVINS simulation code live in the companion repository.</p>
-            <p><a class="text-link" href="https://github.com/RyanSelesnik/Live-Reckoning-Code">View research code on GitHub</a> · <a class="text-link" href="https://github.com/RyanSelesnik/Live-Reckoning">View page source</a></p>
+            <h2 id="reproduce-title">Abstract &amp; code</h2>
+            <p>Four prescribed trajectories were evaluated across 20 paired monocular OpenVINS simulations, where oscillatory motion cut mean position error by ~73%. A differentiable 18-state covariance rollout was then placed inside a constrained quadrotor planner and validated in 200 nonlinear EKF trials.</p>
+            <p><a class="text-link" href="https://github.com/RyanSelesnik/Live-Reckoning-Code">Research code on GitHub</a> · <a class="text-link" href="https://github.com/RyanSelesnik/Live-Reckoning">Page source</a></p>
           </article>
           <article class="assumptions-list">
             <h3>Key modelling assumptions</h3>
             <ul>
-              <li>One known landmark is accepted at every 0.1 s camera update inside the planner belief model.</li>
-              <li>Future camera observations use a maximum-likelihood (zero-innovation) assumption during trajectory optimisation.</li>
-              <li>Actuator dynamics, rotor thrust limits, and closed-loop controller tracking error are not modelled.</li>
+              <li>One known landmark accepted at every 0.1 s camera update inside the planner belief model.</li>
+              <li>Zero-innovation (maximum-likelihood) future observations during trajectory optimisation.</li>
+              <li>Actuator dynamics, rotor thrust limits, and closed-loop tracking error are not modelled.</li>
             </ul>
           </article>
         </div>

@@ -3747,6 +3747,134 @@ h1 {
   }
 }
 
+/* 9. Streamlined 5-act layout: tighter hero, collapsible sensing diagram, inline results tables */
+.hero {
+  padding: clamp(22px, 3vh, 38px) 0 clamp(2rem, 4vw, 3rem);
+}
+
+.hero-copy {
+  margin-bottom: 1.5rem;
+}
+
+.hero-meta {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+}
+
+.hero-chase {
+  margin-bottom: 1.75rem;
+}
+
+.hero-chase .chase-heading {
+  padding: 0.9rem 0 0.85rem;
+}
+
+.sensing-disclosure {
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sensing-disclosure > summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  padding: 0.95rem 0;
+  cursor: pointer;
+}
+
+.sensing-disclosure > summary strong {
+  color: var(--ink);
+  font: 400 1.2rem/1.2 "Latin Modern Roman", Georgia, serif;
+}
+
+.sensing-disclosure > summary .summary-toggle {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.sensing-disclosure .when-open {
+  display: none;
+}
+
+.sensing-disclosure[open] .when-open {
+  display: inline;
+}
+
+.sensing-disclosure[open] .when-closed {
+  display: none;
+}
+
+.sensing-disclosure[open] .diagram-frame {
+  margin-bottom: 1rem;
+  border-top-color: var(--ink);
+}
+
+.inline-results-block {
+  margin-top: 2.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ink);
+}
+
+.inline-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.35rem 2rem;
+  margin-bottom: 0.85rem;
+}
+
+.inline-results-head h3 {
+  margin: 0;
+  color: var(--ink);
+  font: 400 1.25rem/1.25 "Latin Modern Roman", Georgia, serif;
+}
+
+.inline-results-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.inline-results-block table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.inline-results-block th,
+.inline-results-block td {
+  padding: 0.68rem 0.65rem;
+  border-bottom: 1px solid var(--hairline);
+  text-align: right;
+  vertical-align: middle;
+}
+
+.inline-results-block thead th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.inline-results-block tbody th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.inline-results-block td.glyph-cell,
+.inline-results-block th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.inline-results-block th:nth-child(2) {
+  text-align: left;
+}
+
 @media (max-width: 1080px) {
   .section-header-tufte {
     grid-template-columns: 1fr;
