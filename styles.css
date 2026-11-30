@@ -2129,221 +2129,458 @@ h1 {
   }
 }
 
-/* Guided explainer: a narrow reading spine with wide evidence. */
+/* Readability and layout refinement: unified 1280px grid, calm academic hierarchy, and parallax demo. */
+:root {
+  --body-ink: #2b363c;
+  --green: #438d69;
+}
+
 body {
-  font-size: 18px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
 }
 
-.story-step {
-  margin: 0 0 0.65rem;
-  color: var(--blue);
-  font: 600 0.875rem/1.2 Inter, ui-sans-serif, sans-serif;
-}
-
-.project-summary > header .story-step {
-  margin-bottom: 0.65rem;
-  color: var(--blue);
-  font: 600 0.875rem/1.2 Inter, ui-sans-serif, sans-serif;
-}
-
-.site-header .author,
-.site-header p,
-.hero-supervisor,
-.hero-byline,
-.headline-result dt,
-.hero-links a {
-  font-size: 0.875rem;
-}
-
-.project-summary,
+.site-header,
+.hero,
 .gps-denied,
 .sensing-story,
+.parallax-story,
 .feature-study,
 .report-results,
 .optimizer-story,
 .formulation-story,
 .validation-story,
 .project-close,
-.citation-section {
+.citation-section,
+.site-footer {
   width: min(1280px, calc(100% - 64px));
 }
 
-.project-summary,
-.gps-denied,
-.sensing-story,
-.feature-study,
-.report-results,
-.optimizer-story {
-  margin-top: clamp(4.5rem, 8vw, 7rem);
+.site-header .author,
+.site-header nav a,
+.site-header p {
+  font-size: 0.875rem;
 }
 
-.project-summary {
+.hero {
+  padding: clamp(32px, 5vh, 60px) 0 clamp(2.5rem, 5vw, 4rem);
+}
+
+.hero-copy {
+  margin-bottom: 2rem;
+}
+
+h1 {
+  font-size: clamp(2.85rem, 5.2vw, 4.6rem);
+  font-weight: 680;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.hero-copy .hero-subtitle {
+  margin: 0.75rem 0 0;
+  color: var(--ink);
+  font-family: "Latin Modern Roman", Georgia, serif;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  line-height: 1.25;
+}
+
+.hero-copy .hero-deck {
+  max-width: 62ch;
+  margin: 1rem 0 0;
+  color: var(--body-ink);
+  font: 400 1.05rem/1.6 Inter, ui-sans-serif, sans-serif;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem 2rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.hero-meta .hero-byline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.hero-meta .hero-links {
+  margin: 0;
+  gap: 0.5rem 1.25rem;
+}
+
+.hero-links a,
+.text-link {
+  font-size: 0.875rem;
+}
+
+.project-summary-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.95fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  margin: 0 0 clamp(2.5rem, 5vw, 3.5rem);
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.project-summary-inline h2 {
+  margin: 0 0 0.85rem;
+  color: var(--ink);
+  font: 400 1.25rem/1.2 "Latin Modern Roman", Georgia, serif;
+}
+
+.project-summary-inline .abstract-copy p {
+  max-width: 64ch;
+  margin: 0 0 0.9rem;
+  color: var(--body-ink);
+  font: 400 0.98rem/1.65 Inter, ui-sans-serif, sans-serif;
+}
+
+.project-summary-inline .abstract-copy p:last-child {
+  margin-bottom: 0;
+}
+
+.project-summary-inline .contribution-list {
+  padding-top: 0;
+}
+
+.project-summary-inline .contribution-list ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.project-summary-inline .contribution-list li {
+  padding: 0 0 0.7rem 0.25rem;
+  color: var(--body-ink);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.project-summary-inline .contribution-list li:last-child {
   padding-bottom: 0;
 }
 
-.project-summary > header {
-  margin-bottom: 1.4rem;
+.hero-chase {
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  padding: 0;
+  border-top: 1px solid var(--ink);
 }
 
-.project-summary > header h2,
-.story-heading h2,
-.gps-denied-copy h2,
-.feature-study-heading h2,
-.report-results h2,
-.optimizer-heading h2,
-.validation-heading h2 {
-  max-width: 16ch;
-  font: 400 clamp(2.4rem, 4.4vw, 4rem)/1.02 "Latin Modern Roman", Georgia, serif;
-}
-
-.project-summary > header p:last-child,
-.story-heading > p:last-child,
-.gps-denied-copy > p:last-child,
-.feature-study-heading > p,
-.report-results > header > p:last-child,
-.optimizer-heading > p,
-.validation-heading > p {
-  max-width: 38rem;
-  color: var(--muted);
-  font: 400 1.125rem/1.55 Inter, ui-sans-serif, sans-serif;
-}
-
-.hero-copy .hero-deck,
-.hero-chase .chase-heading p,
-.hero-description {
-  font-size: 1.125rem;
-}
-
-.hero-chase .chase-qualification,
-.headline-result dd,
-.site-header nav a {
-  font-size: 0.9rem;
-}
-
-.story-thesis {
-  max-width: 48rem;
+.hero-chase .chase-heading {
+  display: block;
+  max-width: 68ch;
   margin: 0;
-  color: var(--ink);
-  font: 400 clamp(1.35rem, 2vw, 1.8rem)/1.4 "Latin Modern Roman", Georgia, serif;
+  padding: 1.25rem 0 1.15rem;
 }
 
-.research-details,
-.result-details,
-.project-close details {
-  margin-top: 2rem;
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
+.hero-chase .chase-heading h2 {
+  margin: 0 0 0.5rem;
+  font: 400 clamp(1.55rem, 2.3vw, 2rem)/1.15 "Latin Modern Roman", Georgia, serif;
 }
 
-.research-details summary,
-.result-details summary,
-.project-close details summary,
-.evidence-summary summary {
-  padding: 1rem 0;
-  color: var(--ink);
-  font-size: 0.88rem;
-  cursor: pointer;
+.hero-chase .chase-heading p {
+  max-width: 68ch;
+  color: var(--body-ink);
+  font-size: 0.96rem;
+  line-height: 1.55;
 }
 
-.research-details[open] summary,
-.result-details[open] summary,
-.project-close details[open] summary,
-.evidence-summary[open] summary {
-  border-bottom: 1px solid var(--hairline);
+.hero-chase .chase-case h3 { font-size: 1.15rem; }
+.hero-chase .chase-case header p { font-size: 0.84rem; }
+.hero-chase .chase-error { font-size: 0.84rem; }
+.hero-chase .chase-key { font-size: 0.84rem; }
+.hero-chase .chase-qualification {
+  max-width: 68ch;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
 }
 
-.research-details .project-summary-body,
-.result-details .report-result-grid {
-  padding: 1.5rem 0 2rem;
+.headline-result {
+  margin-bottom: 0;
 }
 
-.abstract-copy p,
-.contribution-list li,
-.report-results table,
-.project-close li,
-.citation-section p {
-  font-size: 0.9rem;
+.headline-result dt {
+  font-size: 0.82rem;
 }
 
-.sensing-story {
+.headline-result dd {
+  font-size: 0.92rem;
+  color: var(--body-ink);
+}
+
+.gps-denied,
+.sensing-story,
+.parallax-story,
+.feature-study,
+.report-results,
+.optimizer-story,
+.validation-story {
+  margin-top: clamp(4rem, 7vw, 6rem);
   margin-right: auto;
   margin-left: auto;
+}
+
+.sensing-story,
+.parallax-story {
   padding-top: 2rem;
   border-top: 1px solid var(--hairline);
 }
 
-.story-heading,
-.feature-study-heading,
-.optimizer-heading,
-.validation-heading,
-.report-results > header {
-  display: grid;
-  grid-template-columns: minmax(18rem, 0.9fr) minmax(20rem, 1.1fr);
-  gap: clamp(2rem, 7vw, 7rem);
-  align-items: end;
-  padding: 0 0 2.5rem;
+.section-prose,
+.report-results > header.section-prose {
+  display: block;
+  max-width: 68ch;
+  margin: 0 0 2rem;
 }
 
-.story-heading h2,
-.story-heading p {
+.section-prose h2,
+.report-results > header.section-prose h2,
+.gps-denied-copy h2,
+.project-close h2,
+.citation-section h2 {
+  max-width: none;
+  margin: 0 0 0.8rem;
+  color: var(--ink);
+  font: 400 clamp(1.85rem, 3vw, 2.55rem)/1.12 "Latin Modern Roman", Georgia, serif;
+}
+
+.section-prose p,
+.report-results > header.section-prose p,
+.gps-denied-copy p {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--body-ink);
+  font: 400 1rem/1.65 Inter, ui-sans-serif, sans-serif;
+}
+
+.gps-denied {
+  grid-template-columns: minmax(18rem, 0.75fr) minmax(0, 1.25fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  padding-top: 2rem;
+}
+
+.gps-denied-copy p {
   margin-top: 0;
+}
+
+.dead-reckoning-controls {
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 1fr);
+  gap: 0.9rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.dead-reckoning-controls button {
+  min-width: 4.5rem;
+  padding: 0.32rem 0.65rem;
+  border: 1px solid var(--construction);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dead-reckoning-controls button:hover {
+  border-color: var(--blue);
+}
+
+.dead-reckoning-controls input {
+  width: 100%;
+  accent-color: var(--blue);
+  cursor: pointer;
 }
 
 .sensing-story .diagram-frame {
   border-top-color: var(--ink);
 }
 
-.gps-denied {
-  grid-template-columns: minmax(18rem, 0.7fr) minmax(0, 1.3fr);
-  gap: clamp(2rem, 6vw, 6rem);
+/* Interactive parallax depth-ambiguity diagram */
+.parallax-frame {
+  margin: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--hairline);
 }
 
-.gps-denied-copy > p:last-child {
-  margin-top: 1.2rem;
+.parallax-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem 1.5rem;
+  padding: 0.9rem 0 0.75rem;
+  border-bottom: 1px solid var(--hairline);
 }
 
-.dead-reckoning-controls button,
-.dead-reckoning-status,
-.feature-columns,
-.feature-row header p,
-.feature-method-note,
-.chase-case header p,
-.chase-error,
-.chase-key,
-.optimizer-settings,
-.optimizer-control,
-.optimizer-panel figcaption small,
-.optimizer-panel figcaption strong,
-.optimizer-note,
-.validation-note,
-.site-footer {
-  font-size: max(0.78rem, 14px);
+.parallax-toolbar > span {
+  color: var(--ink);
+  font: 400 1.05rem/1.25 "Latin Modern Roman", Georgia, serif;
 }
 
-.dead-reckoning-start text,
-.dead-reckoning-true text,
-.dead-reckoning-estimate text,
-.dead-reckoning-time-label,
-.optimizer-tick,
-.optimizer-axis,
-.optimizer-direct-label {
-  font-size: 14px;
+.parallax-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.parallax-hint {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.parallax-actions button {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--construction);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.parallax-actions button:hover {
+  border-color: var(--blue);
+}
+
+.parallax-actions button:focus-visible,
+#camera-handle:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.parallax-scroll {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+#view-demo {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.parallax-panel-title {
+  fill: var(--ink);
+  font: 400 17px/1.2 "Latin Modern Roman", Georgia, serif;
+}
+
+.parallax-fov {
+  fill: color-mix(in srgb, var(--blue) 11%, transparent);
+}
+
+.parallax-ray {
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+}
+
+.ray-near {
+  stroke: var(--ochre);
+}
+
+.ray-far {
+  stroke: var(--green);
+}
+
+.landmark-near {
+  fill: var(--ochre);
+}
+
+.landmark-far {
+  fill: var(--paper);
+  stroke: var(--green);
+  stroke-width: 3;
+}
+
+#camera-handle {
+  cursor: grab;
+}
+
+#camera-handle:active {
+  cursor: grabbing;
+}
+
+.camera-hit {
+  fill: transparent;
+}
+
+.camera-body {
+  fill: var(--blue);
+  stroke: var(--paper);
+  stroke-width: 3;
+}
+
+.camera-direction {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.parallax-label {
+  fill: var(--ink);
+  font: 500 15px/1.2 Inter, ui-sans-serif, sans-serif;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.camera-caption {
+  fill: var(--blue);
+  font-weight: 600;
+}
+
+.parallax-image-caption {
+  fill: var(--muted);
+  font: 13px Inter, ui-sans-serif, sans-serif;
+}
+
+.parallax-status {
+  margin: 0;
+  padding: 0.85rem 0 0.45rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--ink);
+  font: 400 0.98rem/1.45 "Latin Modern Roman", Georgia, serif;
+}
+
+.parallax-caption {
+  max-width: 78ch;
+  padding: 0 0 1.1rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
 }
 
 .feature-study,
 .optimizer-story {
-  padding-bottom: clamp(4.5rem, 7vw, 6rem);
+  padding-top: 2rem;
+  padding-bottom: clamp(3rem, 6vw, 4.5rem);
+}
+
+.report-results {
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
 }
 
 .result-comparison {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: clamp(1.5rem, 5vw, 5rem);
+  gap: clamp(1.5rem, 5vw, 4rem);
   align-items: center;
-  max-width: 58rem;
-  margin: 0 auto;
-  padding: clamp(2rem, 5vw, 4rem) 0;
+  max-width: 52rem;
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .result-comparison p {
@@ -2360,7 +2597,7 @@ body {
 .result-comparison strong {
   display: block;
   color: var(--ink);
-  font: 400 clamp(2.2rem, 5vw, 4.5rem)/1 "Latin Modern Roman", Georgia, serif;
+  font: 400 clamp(2rem, 4.2vw, 3.5rem)/1 "Latin Modern Roman", Georgia, serif;
 }
 
 .result-comparison p:last-child strong {
@@ -2369,7 +2606,46 @@ body {
 
 .result-comparison i {
   color: var(--construction);
-  font: normal 2rem/1 "Latin Modern Roman", Georgia, serif;
+  font: normal 1.8rem/1 "Latin Modern Roman", Georgia, serif;
+}
+
+.report-results table {
+  font-size: 0.9rem;
+}
+
+.report-results th,
+.report-results td {
+  padding: 0.7rem 0.6rem;
+}
+
+.dead-reckoning-controls button,
+.dead-reckoning-status,
+.feature-columns,
+.feature-row header p,
+.feature-method-note,
+.chase-case header p,
+.chase-error,
+.chase-key,
+.optimizer-settings,
+.optimizer-control,
+.optimizer-panel figcaption small,
+.optimizer-panel figcaption strong,
+.optimizer-note,
+.validation-cases,
+.validation-panel figcaption strong,
+.validation-note,
+.site-footer {
+  font-size: max(0.82rem, 13.5px);
+}
+
+.dead-reckoning-start text,
+.dead-reckoning-true text,
+.dead-reckoning-estimate text,
+.dead-reckoning-time-label,
+.optimizer-tick,
+.optimizer-axis,
+.optimizer-direct-label {
+  font-size: 14px;
 }
 
 .formulation-story {
@@ -2380,85 +2656,152 @@ body {
 
 .formulation-story > summary.formulation-heading {
   display: grid;
-  grid-template-columns: minmax(18rem, 1fr) auto;
-  gap: 2rem;
+  grid-template-columns: minmax(16rem, 1fr) auto;
+  gap: 1.5rem;
   align-items: center;
   margin: 0;
-  padding: 1.4rem 0;
+  padding: 1.35rem 0;
   cursor: pointer;
 }
 
 .formulation-heading strong {
   display: block;
-  font: 400 clamp(1.5rem, 2.5vw, 2.2rem)/1.1 "Latin Modern Roman", Georgia, serif;
+  font: 400 clamp(1.35rem, 2.2vw, 1.85rem)/1.15 "Latin Modern Roman", Georgia, serif;
 }
 
 .formulation-heading > span:last-child {
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.86rem;
 }
 
 .formulation-story[open] > summary {
-  margin-bottom: 2.4rem;
+  margin-bottom: 2.2rem;
   border-bottom: 1px solid var(--hairline);
 }
 
 .validation-story {
-  margin-top: clamp(4.5rem, 8vw, 7rem);
   padding-top: 2rem;
+  padding-bottom: clamp(3.5rem, 6vw, 5rem);
 }
 
 .evidence-summary {
-  display: block;
-  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.42fr) minmax(0, 1.58fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ink);
 }
 
-.evidence-summary summary {
-  font-family: "Latin Modern Roman", Georgia, serif;
-  font-size: 1.2rem;
+.evidence-summary h3 {
+  margin: 0;
+  font: 400 1.25rem/1.25 "Latin Modern Roman", Georgia, serif;
 }
 
-.evidence-summary dl {
-  padding-top: 1rem;
+.evidence-summary dt {
+  font-size: 0.84rem;
 }
 
-.project-close details {
-  margin-top: 0;
+.evidence-summary dd {
+  color: var(--body-ink);
+  font: 400 0.94rem/1.55 Inter, ui-sans-serif, sans-serif;
+}
+
+.project-close {
+  padding: clamp(3rem, 6vw, 5rem) 0;
+}
+
+.project-close p,
+.project-close li {
+  color: var(--body-ink);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.assumptions-list h3 {
+  margin: 0 0 0.85rem;
+  color: var(--ink);
+  font: 400 1.25rem/1.25 "Latin Modern Roman", Georgia, serif;
+}
+
+.citation-section {
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
+}
+
+.citation-section p {
+  color: var(--body-ink);
+  font-size: 0.92rem;
 }
 
 @media (max-width: 780px) {
-  .project-summary,
+  .site-header,
+  .hero,
   .gps-denied,
   .sensing-story,
+  .parallax-story,
   .feature-study,
   .report-results,
   .optimizer-story,
   .formulation-story,
   .validation-story,
   .project-close,
-  .citation-section {
-    width: min(100% - 32px, 1280px);
+  .citation-section,
+  .site-footer {
+    width: calc(100% - 32px);
   }
 
-  .project-summary > header,
-  .story-heading,
+  .hero {
+    display: block;
+    padding-top: 28px;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+    line-height: 0.98;
+  }
+
+  .hero-chase {
+    margin-bottom: 2rem;
+  }
+
+  .site-header nav a:nth-child(2),
+  .site-header nav a:nth-child(3) {
+    display: inline;
+  }
+
+  .site-header nav {
+    white-space: nowrap;
+  }
+
+  .project-summary-inline,
   .gps-denied,
-  .feature-study-heading,
-  .report-results > header,
-  .optimizer-heading,
-  .validation-heading,
+  .evidence-summary,
   .formulation-story > summary.formulation-heading {
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 1.25rem;
+  }
+
+  .hero-meta {
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   .result-comparison {
     grid-template-columns: 1fr;
-    gap: 1.25rem;
+    gap: 1rem;
   }
 
   .result-comparison i {
     transform: rotate(90deg);
     transform-origin: left center;
+  }
+
+  #view-demo {
+    min-width: 660px;
+    touch-action: pan-x;
+  }
+
+  #camera-handle {
+    touch-action: none;
   }
 }
