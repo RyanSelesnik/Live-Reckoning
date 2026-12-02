@@ -26,7 +26,7 @@
     <script src="vendor/three.min.js" defer></script>
     <script src="chase-view.js?v=20260922-hero-clarity" defer></script>
     <script src="chase-sparkline.js?v=20261130-sparkline" defer></script>
-    <script src="riccati-explorer.js?v=20261130-drag-landmark-2" defer></script>
+    <script src="riccati-explorer.js?v=20261202-clean-math" defer></script>
     <script src="optimization-view.js?v=20261130-axes" defer></script>
     <script src="monte-carlo-view.js?v=20261130-labels" defer></script>
     <script src="reading-timeline.js?v=20261130-timeline-2" defer></script>
@@ -301,7 +301,7 @@
                 <button type="button" id="riccati-reset" class="control-btn">Reset</button>
                 <output id="riccati-iter">iter 0</output>
               </div>
-              <output id="riccati-cost-live" class="riccati-cost-live">J_P = 1.67 m²</output>
+              <output id="riccati-cost-live" class="riccati-cost-live"><em>J</em><sub>P</sub> = 1.67 m²</output>
             </div>
           </div>
 
@@ -346,8 +346,6 @@
               <svg id="riccati-traj" viewBox="0 0 640 320" role="group" aria-label="Interactive 2D trajectory with predicted and updated covariance ellipses, gradient pull arrows, and draggable landmark"></svg>
             </div>
           </div>
-
-          <p id="riccati-status" class="riccati-status" aria-live="polite">Step 2 (Observe): each ochre viewing ray pinches P_k⁻ perpendicular to the sightline—leaving the along-ray depth axis stretched unless the path curves.</p>
         </div>
       </section>
 

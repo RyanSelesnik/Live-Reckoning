@@ -15,7 +15,6 @@
   const resetBtn = root.querySelector("#riccati-reset");
   const iterOut = root.querySelector("#riccati-iter");
   const costOut = root.querySelector("#riccati-cost-live");
-  const statusOut = root.querySelector("#riccati-status");
 
   // 2D bearing-only Kalman-Riccati model (5 interior knots from (0,0) to (10,0))
   const defaultLandmark = { x: 10.5, y: -0.38 };
@@ -295,21 +294,29 @@
 
     // Terminal scalar objective J_P
     const costG = el("g", { class: `dag-node ${isTermActive("cost") ? "is-lit" : ""}`, "data-term": "cost" });
+    const costSym = el("text", { x: jx + 3, y: yBel - 3, "text-anchor": "middle", class: "dag-sym" }, "J");
+    costSym.append(el("tspan", { dy: 3, "font-size": 9 }, "P"));
     costG.append(
       el("rect", { x: jx - 36, y: yBel - 22, width: 78, height: 44, rx: 4, class: "dag-box dag-cost" }),
-      el("text", { x: jx + 3, y: yBel - 3, "text-anchor": "middle", class: "dag-sym" }, "J_P"),
+      costSym,
       el("text", { x: jx + 3, y: yBel + 14, "text-anchor": "middle", class: "dag-cost-val" }, `${result.Jp.toFixed(2)} m²`)
     );
     dagSvg.append(costG);
 
     if (showGrad) {
       // Backward flow arrow + clean white-backed label below collector
+      const gradLbl = el("text", { x: jx - 42, y: yCostBar + 11, "text-anchor": "end", class: "dag-grad-lbl dag-grad-lbl-bg" }, "reverse-mode ∂J");
+      gradLbl.append(
+        el("tspan", { dy: 2.5, "font-size": 8.5 }, "P"),
+        el("tspan", { dy: -2.5 }, " / ∂y"),
+        el("tspan", { dy: 2.5, "font-size": 8.5 }, "k")
+      );
       dagSvg.append(
         el("line", {
           x1: jx - 36, y1: yCostBar + 8, x2: startX + 106, y2: yCostBar + 8,
           class: "dag-grad-edge", "marker-end": "url(#dag-arr-grad)"
         }),
-        el("text", { x: jx - 42, y: yCostBar + 11, "text-anchor": "end", class: "dag-grad-lbl dag-grad-lbl-bg" }, "reverse-mode ∂J_P / ∂y_k")
+        gradLbl
       );
     }
 
@@ -523,11 +530,11 @@
     const straightBaselineJp = rollout([0, 0, 0, 0, 0, 0, 0], true).Jp;
     if (costOut) {
       const pct = 100 * (1 - result.Jp / straightBaselineJp);
-      costOut.textContent = stage === "predict"
-        ? `J_P = ${result.Jp.toFixed(2)} m² (IMU only)`
+      costOut.innerHTML = stage === "predict"
+        ? `<em>J</em><sub>P</sub> = ${result.Jp.toFixed(2)} m² (IMU only)`
         : Math.abs(pct) >= 1
-          ? `J_P = ${result.Jp.toFixed(2)} m² (${pct > 0 ? "−" : "+"}${Math.abs(pct).toFixed(0)}% vs straight)`
-          : `J_P = ${result.Jp.toFixed(2)} m²`;
+          ? `<em>J</em><sub>P</sub> = ${result.Jp.toFixed(2)} m² (${pct > 0 ? "−" : "+"}${Math.abs(pct).toFixed(0)}% vs straight)`
+          : `<em>J</em><sub>P</sub> = ${result.Jp.toFixed(2)} m²`;
     }
     if (iterOut) iterOut.textContent = `iter ${iteration}`;
     if (optControls) optControls.hidden = stage !== "optimise";
@@ -537,18 +544,6 @@
       row.classList.toggle("is-lit", isTermActive(term));
       row.classList.toggle("is-dim", hoveredTerm !== null && hoveredTerm !== term);
     });
-
-    if (statusOut) {
-      if (stage === "predict") {
-        statusOut.textContent = "Step 1 (Predict): without camera updates, IMU noise Q_d inflates the covariance ellipse at every knot.";
-      } else if (stage === "observe") {
-        statusOut.textContent = "Step 2 (Observe): each ochre viewing ray pinches P_k⁻ perpendicular to the sightline—leaving the along-ray depth axis stretched unless the path curves.";
-      } else if (stage === "differentiate") {
-        statusOut.textContent = "Step 3 (Differentiate): reverse-mode autodiff flows backwards from J_P through every Riccati update, producing sideways gradient arrows (−∇J_P) at each knot.";
-      } else {
-        statusOut.textContent = "Step 4 (Optimise): following those gradients bends the path into a smooth weave so later camera rays cut across the ellipse's long axis, collapsing J_P.";
-      }
-    }
   }
 
   function updateDrag(ev) {
