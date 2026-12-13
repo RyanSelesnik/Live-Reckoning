@@ -20,12 +20,35 @@
     return lerp(v0, v1, smooth((p - p0) / (p1 - p0)));
   };
 
-  // Scroll position through a pinned section, lightly smoothed, plus its captions.
+  // Pacing. Each caption gets its own stretch of scroll: the picture moves for the first part of it,
+  // then holds still so the words can be read. Longer captions get more. `--screens` follows from this.
+  const MOVE = 0.6, GAP = 0.22, SLOWEST = 900; // share of a stretch that moves, screens between captions, ms per caption at full speed
+  const beats = new Map(); // section → where each caption starts and settles, in screens from the section's top
+  function pace(section, captions) {
+    const marks = [[0, 0]]; let at = 0;
+    captions.forEach((c, i) => {
+      const words = c.node.textContent.trim().split(/\s+/).length, length = clamp(0.5 + words / 75, 0.75, 1.15);
+      if (i) { at += GAP; marks.push([at, c.from]); }
+      const rest = i === captions.length - 1 ? 1 : Math.max((c.from + c.to) / 2, c.to - 0.03);
+      c.start = at; c.rest = at + length * MOVE; at += length;
+      marks.push([c.rest, rest], [at, rest]);
+    });
+    section.style.setProperty("--screens", (at + 1).toFixed(2));
+    beats.set(section, captions.map(({ start, rest }) => ({ start, rest })));
+    return (screens) => {
+      const n = marks.findIndex((m) => m[0] > screens); if (n < 0) return 1; if (n === 0) return 0;
+      const [x0, p0] = marks[n - 1], [x1, p1] = marks[n]; return lerp(p0, p1, (screens - x0) / (x1 - x0));
+    };
+  }
+
+  // Scroll position through a pinned section, plus its captions. The scene follows the scroll at a
+  // limited speed, so a fast flick still plays as a short animation instead of a jump.
   // With reduced motion the scene steps between the middles of its captions.
   function onScroll(section, draw, isVisible) {
     const captions = [...section.querySelectorAll("[data-from]")].map((node) => ({ node, from: Number(node.dataset.from), to: Number(node.dataset.to) }));
+    const paced = pace(section, captions), share = 1 / captions.length;
     const wanted = () => {
-      const p = clamp(-section.getBoundingClientRect().top / Math.max(1, section.offsetHeight - window.innerHeight));
+      const p = paced(Math.max(0, -section.getBoundingClientRect().top) / window.innerHeight);
       if (!still) return p;
       const { from, to } = captions.find((c) => p <= c.to) || captions[captions.length - 1];
       return from <= 0 ? 0 : to >= 1 ? 1 : (from + to) / 2;
@@ -33,8 +56,10 @@
     let position = wanted(), before = performance.now();
     function tick(clock) {
       const dt = Math.min(60, clock - before); before = clock;
-      if (isVisible()) {
-        const step = (wanted() - position) * (still ? 1 : 1 - Math.exp(-dt / 110));
+      if (!isVisible()) position = wanted();
+      else {
+        const left = wanted() - position, most = Math.max(share / SLOWEST, Math.abs(left) / 700) * dt;
+        const step = still ? left : clamp(left * (1 - Math.exp(-dt / 110)), -most, most);
         position += step;
         captions.forEach(({ node, from, to }) => {
           const edge = 0.025, p = position;
@@ -206,5 +231,5 @@
   // Run a drawing step at partial opacity.
   const faded = (ctx, alpha, fn) => { if (alpha < 0.02) return; ctx.save(); ctx.globalAlpha = alpha; fn(); ctx.restore(); };
   const spinAt = (clock) => still ? 0.6 : clock / 1000 * 5;
-  window.StoryKit = { key, clamp, lerp, add, turn, parts, still, onScroll, createStage, faded, spinAt };
+  window.StoryKit = { key, clamp, lerp, add, turn, parts, still, beats, onScroll, createStage, faded, spinAt };
 })();

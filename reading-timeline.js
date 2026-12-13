@@ -1,163 +1,53 @@
+// The storyboard: eight pictures of the whole story. It sits large under the title, docks to the top
+// as you scroll, and fills in caption by caption. Space and the arrow keys step between captions.
 (() => {
-  const header = document.getElementById('reading-timeline');
-  const nav = header ? header.querySelector('.timeline-toc') : null;
-  if (!header || !nav) return;
-
-  const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
-  const track = nav.querySelector('.timeline-track');
-  const fill = nav.querySelector('.timeline-fill');
-  const counter = header.querySelector('.timeline-counter');
-  if (!links.length || !track || !fill) return;
-
-  const stops = links
-    .map((link) => {
-      const id = link.getAttribute('href').slice(1);
-      const target = document.getElementById(id);
-      const dot = link.querySelector('.timeline-dot');
-      return { link, id, target, dot };
-    })
-    .filter((s) => s.target && s.dot);
-
-  if (stops.length < 2) return;
-
-  let dotCenters = [];
-  let trackStart = 0;
-  let trackSpan = 0;
-  let ticking = false;
-  let vertical = false; // left rail on wide screens, top bar otherwise
-
-  function measureTrack() {
-    vertical = getComputedStyle(header).position === 'fixed';
-    const navRect = nav.getBoundingClientRect();
-    dotCenters = stops.map(({ dot }) => {
-      const r = dot.getBoundingClientRect();
-      return vertical
-        ? r.top - navRect.top + r.height * 0.5
-        : r.left - navRect.left + r.width * 0.5;
+  "use strict";
+  const board = document.getElementById("reading-timeline"), K = window.StoryKit;
+  if (!board || !K) return;
+  const still = K.still, clamp = K.clamp, details = document.getElementById("details");
+  const frames = [...board.querySelectorAll("nav a")].map((link) => {
+    const ticks = link.querySelector(".board-ticks"), steps = [];
+    link.dataset.sections.split(" ").forEach((id) => {
+      const section = document.getElementById(id);
+      (K.beats.get(section) || []).forEach((beat) => { const tick = document.createElement("i"); ticks.append(tick); steps.push({ section, beat, tick }); });
     });
-    trackStart = dotCenters[0];
-    trackSpan = Math.max(0, dotCenters[dotCenters.length - 1] - trackStart);
-    const [start, size] = vertical ? ['top', 'height'] : ['left', 'width'];
-    track.removeAttribute('style');
-    fill.removeAttribute('style');
-    track.style[start] = `${trackStart}px`;
-    track.style[size] = `${trackSpan}px`;
-    fill.style[start] = `${trackStart}px`;
-  }
+    return { link, steps };
+  });
+  const all = frames.flatMap((f) => f.steps);
+  const topOf = (node) => node.getBoundingClientRect().top + scrollY;
+  const startOf = ({ section, beat }) => topOf(section) + beat.start * innerHeight, restOf = ({ section, beat }) => topOf(section) + beat.rest * innerHeight;
 
+  let waiting = false;
   function update() {
-    ticking = false;
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    const maxScroll = Math.max(
-      1,
-      document.documentElement.scrollHeight - window.innerHeight
-    );
-
-    header.classList.toggle('is-scrolled', scrollY > 18);
-
-    // Reading reference line slightly below the sticky bar (or the window top, beside the rail)
-    const headerH = vertical ? 0 : header.getBoundingClientRect().height || 52;
-    const anchorOffset = headerH + Math.min(140, window.innerHeight * 0.22);
-    const anchorY = scrollY + anchorOffset;
-
-    // Gather current section document tops
-    // Anchor #top at the initial anchorOffset so progress starts cleanly at 0 px when scrollY === 0
-    const tops = stops.map(({ target, id }, idx) => {
-      if (idx === 0 && id === 'top') return anchorOffset;
-      return target.getBoundingClientRect().top + scrollY;
-    });
-
-    // If user is at the very bottom of the page, complete the timeline cleanly
-    const atBottom = scrollY >= maxScroll - 4;
-    let activeIdx = 0;
-    let progress = trackStart;
-
-    if (atBottom) {
-      activeIdx = stops.length - 1;
-      progress = dotCenters[stops.length - 1] ?? trackStart + trackSpan;
-    } else {
-      for (let i = 0; i < stops.length; i++) {
-        if (anchorY >= tops[i]) activeIdx = i;
-      }
-
-      if (activeIdx >= stops.length - 1) {
-        progress = dotCenters[stops.length - 1] ?? trackStart + trackSpan;
-      } else {
-        const segStart = tops[activeIdx];
-        const segEnd = Math.max(segStart + 1, tops[activeIdx + 1]);
-        const frac = Math.max(0, Math.min(1, (anchorY - segStart) / (segEnd - segStart)));
-        const x0 = dotCenters[activeIdx] ?? trackStart;
-        const x1 = dotCenters[activeIdx + 1] ?? x0;
-        progress = x0 + (x1 - x0) * frac;
-      }
-    }
-
-    const fillLength = Math.max(0, Math.min(trackSpan, progress - trackStart));
-    fill.style[vertical ? 'height' : 'width'] = `${fillLength}px`;
-
-    stops.forEach(({ link }, i) => {
-      let state = 'future';
-      if (i < activeIdx) state = 'past';
-      else if (i === activeIdx) state = 'current';
-      if (link.dataset.state !== state) {
-        link.dataset.state = state;
-        if (state === 'current') link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      }
-    });
-
-    if (counter) {
-      counter.textContent = `${activeIdx + 1} / ${stops.length}`;
-    }
+    waiting = false;
+    const y = scrollY, dock = innerWidth <= 780 ? 1 : clamp(y / (innerHeight * 0.55));
+    board.style.setProperty("--dock", (dock * dock * (3 - 2 * dock)).toFixed(4)); board.classList.toggle("is-docked", dock > 0.95);
+    const starts = [...all.map(startOf), topOf(details)];
+    all.forEach((s, i) => s.tick.style.setProperty("--fill", clamp((y - starts[i]) / (starts[i + 1] - starts[i])).toFixed(3)));
+    const now = y > starts[all.length] - innerHeight * 0.5 ? null : all.findLast((_, i) => y >= starts[i] - innerHeight * 0.3);
+    frames.forEach(({ link, steps }) => { if (now && steps.includes(now)) link.setAttribute("aria-current", "step"); else link.removeAttribute("aria-current"); });
   }
+  const schedule = () => { if (!waiting) { waiting = true; requestAnimationFrame(update); } };
+  const go = (top) => scrollTo({ top, behavior: still ? "auto" : "smooth" });
 
-  function scheduleUpdate() {
-    if (!ticking) {
-      ticking = true;
-      window.requestAnimationFrame(update);
-    }
+  // One caption forwards or back. Returns false once the story is over, so the key does its usual job.
+  let heading = null, until = 0;
+  function step(direction) {
+    const from = performance.now() < until ? heading : scrollY, stops = [0, ...all.slice(1).map(restOf), topOf(details) - 60];
+    const next = direction > 0 ? stops.find((s) => s > from + 12) : stops.findLast((s) => s < from - 12);
+    if (next === undefined || from > stops.at(-1) + 12) return false;
+    heading = next; until = performance.now() + 700; go(next); return true;
   }
-
-  // Smooth scrolling on timeline click (respects reduced motion)
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  stops.forEach(({ link, target, id }) => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (id === 'top') {
-        window.scrollTo({
-          top: 0,
-          behavior: reduceMotion.matches ? 'auto' : 'smooth',
-        });
-      } else {
-        target.scrollIntoView({
-          behavior: reduceMotion.matches ? 'auto' : 'smooth',
-          block: 'start',
-        });
-      }
-      if (history.replaceState) {
-        history.replaceState(null, '', `#${id}`);
-      }
-    });
+  addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, select, textarea, button, summary, [contenteditable]")) return;
+    const forward = e.key === "PageDown" || e.key === "ArrowRight" || (e.key === " " && !e.shiftKey), back = e.key === "PageUp" || e.key === "ArrowLeft" || (e.key === " " && e.shiftKey);
+    if ((forward || back) && step(forward ? 1 : -1)) e.preventDefault();
   });
-
-  function initLayout() {
-    measureTrack();
-    update();
-  }
-
-  window.addEventListener('scroll', scheduleUpdate, { passive: true });
-  window.addEventListener('resize', () => {
-    measureTrack();
-    scheduleUpdate();
-  });
-
-  // Re-measure when collapsible details (e.g. #sensing) toggle or fonts finish loading
-  document.querySelectorAll('details').forEach((d) => {
-    d.addEventListener('toggle', scheduleUpdate);
-  });
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(initLayout);
-  }
-  window.addEventListener('load', initLayout);
-  initLayout();
+  document.querySelectorAll(".scroll-skip").forEach((link) => link.addEventListener("click", (e) => { if (step(1)) e.preventDefault(); }));
+  board.querySelectorAll('a[href^="#"]').forEach((link) => link.addEventListener("click", (e) => {
+    const id = link.hash.slice(1), target = document.getElementById(id); if (!target) return;
+    e.preventDefault(); go(id === "top" ? 0 : topOf(target) - (id === "details" ? 60 : 0)); history.replaceState(null, "", id === "top" ? location.pathname : link.hash);
+  }));
+  addEventListener("scroll", schedule, { passive: true }); addEventListener("resize", schedule); addEventListener("load", schedule);
+  update();
 })();

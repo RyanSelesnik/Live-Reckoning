@@ -121,8 +121,5 @@
     });
   }
 
-  // The contents rail waits until the opening has scrolled away.
-  const hideRail = () => document.body.classList.toggle("in-opening", story.getBoundingClientRect().bottom > window.innerHeight * 1.02);
-  addEventListener("scroll", hideRail, { passive: true }); addEventListener("resize", hideRail); hideRail();
   K.createStage(story, draw);
 })();

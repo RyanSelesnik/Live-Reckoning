@@ -13,43 +13,46 @@
     <title>Live Reckoning: Moving to Observe, Observing to be Sure</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css" integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX" crossorigin="anonymous">
-    <link rel="stylesheet" href="styles.css?v=20261213-sketchbook-31">
+    <link rel="stylesheet" href="styles.css?v=20261213-storyboard-14">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js" integrity="sha384-+7Keh381hSkXmXqnjC0JBM/kzsN6TFj+wMKychSLjTvJ8/0ElMde2uKl8i6p6Buj" crossorigin="anonymous"></script>
     <script defer src="math.js?v=20260914-katex-all-math"></script>
     <script src="motion-data.js" defer></script>
     <script src="chase-data.js" defer></script>
     <script src="optimization-data.js?v=20260913-formulation-2" defer></script>
     <script src="monte-carlo-data.js?v=20260913-formulation-2" defer></script>
-    <script src="scene3d.js?v=20261213-sketchbook-31" defer></script>
-    <script src="flight-scene.js?v=20261213-sketchbook-31" defer></script>
-    <script src="story-kit.js?v=20261213-sketchbook-31" defer></script>
-    <script src="opening-scene.js?v=20261213-sketchbook-31" defer></script>
-    <script src="parallax-scene.js?v=20261213-sketchbook-31" defer></script>
-    <script src="runs-scene.js?v=20261213-sketchbook-31" defer></script>
-    <script src="riccati-scene.js?v=20261213-sketchbook-31" defer></script>
-    <script src="plan-scene.js?v=20261213-sketchbook-31" defer></script>
-    <script src="diagram.js?v=20261213-sketchbook-31" defer></script>
-    <script src="feature-correspondence.js?v=20261213-sketchbook-31" defer></script>
-    <script src="riccati-explorer.js?v=20261213-sketchbook-31" defer></script>
-    <script src="optimization-view.js?v=20261213-sketchbook-31" defer></script>
-    <script src="monte-carlo-view.js?v=20261213-sketchbook-31" defer></script>
-    <script src="reading-timeline.js?v=20261213-sketchbook-31" defer></script>
+    <script src="scene3d.js?v=20261213-storyboard-14" defer></script>
+    <script src="flight-scene.js?v=20261213-storyboard-14" defer></script>
+    <script src="story-kit.js?v=20261213-storyboard-14" defer></script>
+    <script src="opening-scene.js?v=20261213-storyboard-14" defer></script>
+    <script src="inertial-data.js?v=20261213-storyboard-14" defer></script>
+    <script src="inertial-scene.js?v=20261213-storyboard-14" defer></script>
+    <script src="parallax-scene.js?v=20261213-storyboard-14" defer></script>
+    <script src="runs-scene.js?v=20261213-storyboard-14" defer></script>
+    <script src="riccati-scene.js?v=20261213-storyboard-14" defer></script>
+    <script src="plan-scene.js?v=20261213-storyboard-14" defer></script>
+    <script src="diagram.js?v=20261213-storyboard-14" defer></script>
+    <script src="feature-correspondence.js?v=20261213-storyboard-14" defer></script>
+    <script src="riccati-explorer.js?v=20261213-storyboard-14" defer></script>
+    <script src="optimization-view.js?v=20261213-storyboard-14" defer></script>
+    <script src="monte-carlo-view.js?v=20261213-storyboard-14" defer></script>
+    <script src="reading-timeline.js?v=20261213-storyboard-14" defer></script>
   </head>
-  <body class="in-opening">
-    <header class="site-header" id="reading-timeline">
-      <div class="site-header-inner">
-        <a class="author" href="#top" aria-label="Return to the top">Live Reckoning</a>
-        <nav class="timeline-toc" aria-label="Reading timeline">
-          <span class="timeline-track" aria-hidden="true"></span>
-          <span class="timeline-fill" aria-hidden="true"></span>
-          <a href="#top" data-state="current" aria-current="location"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Overview</span></a>
-          <a href="#viewpoint" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Parallax</span></a>
-          <a href="#riccati-story" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">How to move</span></a>
-          <a href="#experiment" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Planner</span></a>
-          <a href="#results" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Validation</span></a>
-          <a href="#details" data-state="future"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-label">Details</span></a>
-        </nav>
-      </div>
+  <body>
+    <!-- The whole story at a glance: large under the title, then docked at the top as you scroll -->
+    <header class="storyboard" id="reading-timeline">
+      <a class="author" href="#top" aria-label="Return to the top">Live Reckoning</a>
+      <nav aria-label="The story in eight pictures">
+        <a href="#opening" data-sections="opening"><svg viewBox="0 0 96 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M34 24 62 34M62 24 34 34"/><ellipse cx="34" cy="23" rx="7" ry="2.5"/><ellipse cx="62" cy="23" rx="7" ry="2.5"/><ellipse cx="34" cy="33" rx="7" ry="2.5"/><ellipse cx="62" cy="33" rx="7" ry="2.5"/><circle cx="48" cy="28" r="21" stroke-dasharray="2 4"/></svg><span class="board-ticks" aria-hidden="true"></span><strong>The problem</strong><small>Where am I, without GPS?</small></a>
+        <a href="#drift" data-sections="drift"><svg viewBox="0 0 96 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 40H86" stroke-dasharray="3 4"/><path class="k-alert" d="M10 40C40 40 58 34 82 10"/><circle class="k-alert" cx="82" cy="10" r="3"/><circle cx="82" cy="40" r="3"/></svg><span class="board-ticks" aria-hidden="true"></span><strong>Drift</strong><small>Small errors add up.</small></a>
+        <a href="#inertial" data-sections="inertial"><svg viewBox="0 0 96 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="k-alert" d="M22 42 46 12"/><ellipse class="k-alert" cx="34" cy="27" rx="22" ry="5" transform="rotate(-51 34 27)"/><circle class="k-teal" cx="70" cy="27" r="8"/></svg><span class="board-ticks" aria-hidden="true"></span><strong>Turn</strong><small>The IMU finds its own error.</small></a>
+        <a href="#viewpoint" data-sections="viewpoint camera-view"><svg viewBox="0 0 96 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="k-amber" d="M14 44 66 14M44 46 66 14"/><circle cx="14" cy="44" r="3"/><circle cx="44" cy="46" r="3"/><path d="M14 44H40" stroke-dasharray="2 4"/><circle class="k-teal" cx="66" cy="14" r="5"/></svg><span class="board-ticks" aria-hidden="true"></span><strong>Move sideways</strong><small>The camera finds depth.</small></a>
+        <a href="#four-paths" data-sections="four-paths"><svg viewBox="0 0 96 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28H88" stroke-dasharray="2 4"/><path class="k-teal" d="M8 28C18 8 28 8 38 28S58 48 68 28 82 12 88 16"/></svg><span class="board-ticks" aria-hidden="true"></span><strong>Do both</strong><small>Weave, and drift shrinks.</small></a>
+        <a href="#riccati-story" data-sections="riccati-story"><svg viewBox="0 0 96 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12C22 12 26 44 48 44S74 12 88 12"/><circle class="k-plum" cx="33" cy="33" r="4"/><path class="k-plum" d="M39 37 45 40"/></svg><span class="board-ticks" aria-hidden="true"></span><strong>Best path</strong><small>Score every path, roll downhill.</small></a>
+        <a href="#experiment" data-sections="experiment"><svg viewBox="0 0 96 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="k-teal" d="M10 42C22 8 44 10 52 28S74 46 86 16"/><circle class="k-amber" cx="60" cy="10" r="3.5"/><circle cx="86" cy="16" r="3"/></svg><span class="board-ticks" aria-hidden="true"></span><strong>Planner</strong><small>Spend a little motion to see more.</small></a>
+        <a href="#results" data-sections="results"><svg viewBox="0 0 96 54" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V46H88"/><path class="k-teal" d="M14 40C36 36 60 32 86 30"/><path class="k-alert" d="M14 41C36 30 60 40 86 27" stroke-dasharray="3 3"/></svg><span class="board-ticks" aria-hidden="true"></span><strong>Check</strong><small>Fly it 200 times.</small></a>
+      </nav>
+      <a class="board-details" href="#details">Details</a>
+      <p class="board-hint">Scroll, or press space to go one step at a time.</p>
     </header>
 
     <main id="top">
@@ -66,7 +69,7 @@
             </div></div>
             <div data-from="0.17" data-to="0.33"><div>
               <h2>Where am I?</h2>
-              <p>This quadrotor has no GPS. It has to work out its position from what it carries.</p>
+              <p>This quadrotor has no GPS. It must work out its own position from what it carries.</p>
             </div></div>
             <div data-from="0.35" data-to="0.475"><div>
               <h2>Two sensors do the work</h2>
@@ -74,7 +77,7 @@
             </div></div>
             <div data-from="0.49" data-to="0.6"><div>
               <h2>The <b class="c-plum" data-link="imu">IMU</b> feels <b class="c-plum" data-link="force">force</b>, not position</h2>
-              <p>Position comes from adding these readings up twice, so small errors grow into drift.</p>
+              <p>It also feels turning. But nothing in it ever says where the quadrotor is.</p>
             </div></div>
             <div data-from="0.615" data-to="0.745"><div>
               <h2>The <b class="c-teal" data-link="camera">camera</b> sees direction, not distance</h2>
@@ -87,7 +90,86 @@
               <div class="meter" data-meter="weave" data-link="weave">weaving <span><i></i></span><b></b></div>
             </div></div>
           </div>
-          <a class="scroll-skip" href="#viewpoint">Skip intro ↓</a>
+          <a class="scroll-skip" href="#drift">Next ↓</a>
+        </div>
+      </section>
+
+      <!-- Dead reckoning, what the camera adds, and the drift that is left -->
+      <section class="scroll-scene" id="drift" aria-label="Why position drifts" style="--screens: 8">
+        <div class="scroll-stage">
+          <div class="scroll-canvas"><canvas aria-label="3D scene: the recorded straight flight, the position from the IMU alone drifting away from it, and the camera pulling it back"></canvas></div>
+          <div class="scroll-captions">
+            <div data-from="0" data-to="0.14"><div>
+              <h2><span class="chap-num">Step 01</span>Add up every little move</h2>
+              <p>The IMU reports <b class="c-plum" data-link="turn">turning</b> and <b class="c-plum" data-link="push">push</b>. Add up the turning to know which way you face. Add up the push, twice, to know where you are.</p>
+              <p>This is dead reckoning.</p>
+            </div></div>
+            <div data-from="0.17" data-to="0.32"><div>
+              <h2>The errors add up too</h2>
+              <p>Each reading is slightly wrong. With the camera off, the <b class="c-alert" data-link="alone">estimate</b> slides away from the <b data-link="truth">true path</b>, faster and faster.</p>
+              <p class="live-line" data-live="alone"></p>
+            </div></div>
+            <div data-from="0.35" data-to="0.44"><div>
+              <h2>Now watch two landmarks</h2>
+              <p>Switch the camera on. As the quadrotor flies, <b data-link="sight">two landmarks</b> slide across its <b class="c-teal" data-link="picture">picture</b>. How they slide is a clue to how it moved.</p>
+            </div></div>
+            <div data-from="0.47" data-to="0.57"><div>
+              <h2>Which motion explains the picture?</h2>
+              <p>The IMU alone allows <b class="c-alert" data-link="many">many paths</b>. Try one. If it were true, the landmarks would show up at the <b class="c-alert" data-link="rings">rings</b>. They don’t, so that is not how it moved.</p>
+            </div></div>
+            <div data-from="0.6" data-to="0.67"><div>
+              <h2>Keep the one that fits</h2>
+              <p>On <b class="c-teal" data-link="fused">this path</b>, the rings stay on the landmarks all the way. It explains what both sensors saw.</p>
+              <p class="live-line" data-live="fused"></p>
+            </div></div>
+            <div data-from="0.7" data-to="0.84"><div>
+              <h2>But drift still creeps in</h2>
+              <p>Landmarks slip out of view, and new ones are placed using an estimate that is already a little off. The error is handed on, and the <b class="c-alert" data-link="belief">uncertainty</b> keeps growing.</p>
+              <p class="live-line" data-live="belief"></p>
+            </div></div>
+            <div data-from="0.87" data-to="1"><div>
+              <h2>Can it move to learn more?</h2>
+              <p>How much each sensor reveals depends on how the quadrotor flies. <b class="c-plum" data-link="turning">Turning</b> helps the IMU. <b class="c-teal" data-link="sideways">Moving sideways</b> helps the camera.</p>
+            </div></div>
+          </div>
+          <a class="scroll-skip" href="#inertial">Next ↓</a>
+        </div>
+      </section>
+
+      <!-- Inertial excitation: separating accelerometer bias from tilt -->
+      <section class="scroll-scene" id="inertial" aria-label="Why turning helps the IMU" style="--screens: 7">
+        <div class="scroll-stage">
+          <div class="scroll-canvas"><canvas aria-label="3D scene: a false reading that could be sensor bias or tilt, until the quadrotor turns and the two come apart"></canvas></div>
+          <div class="scroll-captions">
+            <div data-from="0" data-to="0.16"><div>
+              <h2><span class="chap-num">Step 02</span>Turn, to help the IMU</h2>
+              <p>The quadrotor hardly accelerates, yet its IMU feels a faint <b data-link="reading">push forward</b>. Something is off. If it knew what, it could correct for it.</p>
+            </div></div>
+            <div data-from="0.19" data-to="0.37"><div>
+              <h2>Two explanations, one reading</h2>
+              <p>Maybe the sensor has a <b class="c-alert" data-link="bias">bias</b>: it always reads a little high. Or maybe the quadrotor is <b class="c-plum" data-link="tilt">tilted</b> a hair more than it thinks, and feels a bit of gravity. Both look the same.</p>
+            </div></div>
+            <div data-from="0.4" data-to="0.55"><div>
+              <h2>Flying straight, they stay tangled</h2>
+              <p>Some <b class="c-plum" data-link="tilt">tilt</b>, some <b class="c-alert" data-link="bias">bias</b>: any mix that adds up to the <b data-link="reading">reading</b> will do. A second later, the reading is the same, and so is the doubt.</p>
+            </div></div>
+            <div data-from="0.58" data-to="0.77"><div>
+              <h2>Turning pulls them apart</h2>
+              <p>The <b class="c-alert" data-link="bias">bias</b> turns with the sensor. The <b class="c-plum" data-link="tilt">gravity</b> part stays put. Now each mix predicts a <b class="c-alert" data-link="guess">different reading</b>, and only <b class="c-teal" data-link="fits">one fits</b>.</p>
+            </div></div>
+            <div data-from="0.8" data-to="0.88"><div>
+              <h2>Follow the doubt through a flight</h2>
+              <p>Each slice shows how unsure the quadrotor is at one moment. Flying <b class="c-alert" data-link="straight">straight</b>, the slices stay long and thin. <b class="c-teal" data-link="weave">Weaving</b>, they shrink as it turns.</p>
+            </div></div>
+            <div data-from="0.91" data-to="1"><div>
+              <h2>Now flatten it</h2>
+              <p>Press each stack together and compare the last slices. <b class="c-alert" data-link="straight">Straight</b> still mixes up tilt and bias. <b class="c-teal" data-link="weave">Weaving</b> has pinned both down.</p>
+              <div class="meter" data-meter="straight">straight <span><i></i></span><b></b></div>
+              <div class="meter" data-meter="weave_3d">weaving <span><i></i></span><b></b></div>
+              <p class="small">Uncertainty in the IMU’s forward bias, averaged over 20 paired runs.</p>
+            </div></div>
+          </div>
+          <a class="scroll-skip" href="#viewpoint">Next ↓</a>
         </div>
       </section>
 
@@ -97,7 +179,7 @@
           <div class="scroll-canvas"><canvas aria-label="3D scene: one landmark observed by the straight run and the weaving run, with its position uncertainty"></canvas></div>
           <div class="scroll-captions">
             <div data-from="0" data-to="0.2"><div>
-              <h2><span class="chap-num">Step 01</span>Why sideways motion resolves depth</h2>
+              <h2><span class="chap-num">Step 03</span>Move sideways, to help the camera</h2>
               <p>One look at a landmark gives a direction. It could be anywhere along the line.</p>
             </div></div>
             <div data-from="0.22" data-to="0.5"><div>
@@ -151,8 +233,8 @@
           <div class="scroll-canvas"><canvas aria-label="3D scene: four recorded paths flown along the same course"></canvas></div>
           <div class="scroll-captions">
             <div data-from="0" data-to="0.34"><div>
-              <h2>So we flew four paths</h2>
-              <p>Same world, same sensors, same seeds. Only the motion differs.</p>
+              <h2><span class="chap-num">Step 04</span>Weaving does both</h2>
+              <p>It turns, so the IMU can find its bias. It moves sideways, so the camera can judge distance. We flew four paths to see how much that helps.</p>
             </div></div>
             <div data-from="0.4" data-to="1"><div>
               <h2>Every sideways path beat flying straight</h2>
@@ -173,8 +255,8 @@
           <div class="scroll-canvas"><canvas aria-label="3D scene: a belief ellipse predicted and updated step by step along a path, with the trace drawn as area"></canvas></div>
           <div class="scroll-captions">
             <div data-from="0" data-to="0.075"><div>
-              <h2><span class="chap-num">Step 02</span>How to move to minimise uncertainty</h2>
-              <p>Nothing has moved yet. The grey ellipse is how unsure the quadrotor is <b>now</b>: its prior, P₀.</p>
+              <h2><span class="chap-num">Step 05</span>Find the best way to move</h2>
+              <p>We guessed that weave. Can a computer find the best path? Nothing has moved yet. The grey ellipse is how unsure the quadrotor is <b>now</b>: its prior, P₀.</p>
               <div class="live-math" data-live="prior"></div>
             </div></div>
             <div data-from="0.09" data-to="0.165"><div>
@@ -184,7 +266,7 @@
             </div></div>
             <div data-from="0.185" data-to="0.268"><div>
               <h2>Keep going into the future</h2>
-              <p>Every imagined step adds <b class="c-alert" data-link="q">Q</b> again. Without looking, the forecast only gets worse.</p>
+              <p>Every imagined step adds <b class="c-alert" data-link="q">Q</b> again, so the ring around the starting size keeps getting thicker. Without looking, the forecast only gets worse.</p>
               <div class="live-math" data-live="drift"></div>
             </div></div>
             <div data-from="0.32" data-to="0.445"><div>
@@ -227,7 +309,7 @@
           <div class="scroll-canvas"><canvas aria-label="3D scene: planned quadrotor paths towards a goal, with position uncertainty at true scale"></canvas></div>
           <div class="scroll-captions">
             <div data-from="0" data-to="0.25"><div>
-              <h2><span class="chap-num">Step 03</span>Quadrotor plans under a motion budget</h2>
+              <h2><span class="chap-num">Step 06</span>Quadrotor plans under a motion budget</h2>
               <p>Same idea, full quadrotor. The cheapest path flies straight at the landmark. It never sees it from a new angle, so <b class="c-teal">uncertainty</b> balloons.</p>
             </div></div>
             <div data-from="0.28" data-to="0.55"><div>
@@ -255,7 +337,7 @@
           <div class="scroll-canvas"><canvas aria-label="3D scene: predicted uncertainty against the realised error of 200 simulated trials"></canvas></div>
           <div class="scroll-captions">
             <div data-from="0" data-to="0.31"><div>
-              <h2><span class="chap-num">Step 04</span>Do the predictions hold up?</h2>
+              <h2><span class="chap-num">Step 07</span>Do the predictions hold up?</h2>
               <p>We flew each plan 200 times in simulation. On the cheapest path, the <b class="c-alert">real error</b> grows just as <b class="c-teal">predicted</b>.</p>
             </div></div>
             <div data-from="0.36" data-to="0.62"><div>
@@ -600,7 +682,7 @@
               <button type="button" data-focus-button="camera" aria-pressed="false">Camera</button>
             </div>
             <div class="diagram-scroll">
-              <div id="system-diagram-slot" data-src="assets/system-diagram.svg?v=20261213-sketchbook-31">
+              <div id="system-diagram-slot" data-src="assets/system-diagram.svg?v=20261213-storyboard-14">
                 <a href="assets/system-diagram.svg">Open the system diagram</a>
               </div>
             </div>
@@ -652,9 +734,11 @@
           <ul class="figure-notes">
             <li><strong>Headline.</strong> 0.6712 m → 0.1826 m mean position error over 20 paired OpenVINS runs, with ~51% lower mean covariance. The two drones in the opening are one recorded pair; the second outline on each is that run's own estimate.</li>
             <li><strong>Quadrotor model.</strong> Illustrative, not the flight hardware. The force arrow is computed from the recorded motion, without sensor noise.</li>
+            <li><strong>IMU alone.</strong> A simulation along the recorded straight flight: the IMU signal implied by the true motion, plus that run’s bias and the configured noise, added up from the filter’s own estimate once the camera goes off. The other paths start from states the filter thought equally likely; the three tried out are picked to miss in different directions. Rings show where each path would put the two landmarks in the picture, with the true heading. The path with the camera on is the recorded OpenVINS estimate.</li>
+            <li><strong>Bias and tilt.</strong> The tilt, the arrows and the spread of guesses are drawn far larger than life. The ellipses are the filter’s own 1σ uncertainty from one recorded pair, with tilt shown as the push it adds. Turning is what separates bias from tilt; most of the gain in position comes from parallax.</li>
             <li><strong>Parallax ellipse.</strong> 1σ distance uncertainty from the recorded poses, assuming 1 px noise and known camera positions. Length is to scale; width is drawn thicker so it can be seen. This is the clearest example among the 30 landmarks both runs tracked. Across all 30 the two paths come out about equal, because landmarks off to the side give straight flight parallax too.</li>
             <li><strong>Camera image.</strong> Features OpenVINS tracked, reprojected from the recorded poses without measurement noise. Movement is the median over all tracks lasting at least one second, and includes camera rotation as well as parallax.</li>
-            <li><strong>Step 02.</strong> A forecast, computed before any motion. It is a live 2D toy problem with one known landmark and bearing-only looks, not the quadrotor model. Ellipses are 1σ. Squares sit on the half-axes a and b, so a² and b² are the eigenvalues of P and their sum is its trace. The hill is computed, not drawn by hand: its height is J plus a small cost for bending. The full landscape has five dimensions, one per point on the path. This is the flat slice that best follows the descent, and its height stays within 2% of the true score along the way.</li>
+            <li><strong>Step 05.</strong> A forecast, computed before any motion. It is a live 2D toy problem with one known landmark and bearing-only looks, not the quadrotor model. Ellipses are 1σ. Squares sit on the half-axes a and b, so a² and b² are the eigenvalues of P and their sum is its trace. The hill is computed, not drawn by hand: its height is J plus a small cost for bending. The full landscape has five dimensions, one per point on the path. This is the flat slice that best follows the descent, and its height stays within 2% of the true score along the way.</li>
             <li><strong>Plans.</strong> Solved in advance at 15 budgets; the display blends between neighbours. They assume one known landmark and were tested in a separate filter simulation, not OpenVINS.</li>
             <li><strong>Validation.</strong> Root-mean-square error of 200 nonlinear EKF trials per plan with matched noise. The trials test the ranking of open-loop plans, not closed-loop flight.</li>
             <li><strong>Thesis.</strong> MSc Control and Optimisation, Imperial College London, 2026. Supervised by Dr David Boyle.</li>

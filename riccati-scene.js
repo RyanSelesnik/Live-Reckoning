@@ -141,7 +141,7 @@
   const live = Object.fromEntries([...story.querySelectorAll("[data-live]")].map((n) => [n.dataset.live, n]));
   const write = (name, html) => { if (live[name] && live[name].innerHTML !== html) live[name].innerHTML = html; };
 
-  const firstStep = key([[0.085, 0], [0.155, 1]]), restOfSteps = key([[0.18, 1], [0.255, 5]]);
+  const firstStep = key([[0.085, 0], [0.155, 1]]), restOfSteps = key([[0.18, 1], [0.234, 5]]);
   const track = {
     // Prior, one step ahead, all steps ahead; then back to step one to add the imagined looks.
     drift: (p) => p < 0.17 ? firstStep(p) : restOfSteps(p), reset: key([[0.268, 0], [0.295, 1]]), squares: key([[0.455, 0], [0.525, 1]]),
@@ -258,7 +258,12 @@
     if (phase === "drift") {
       // No looks yet: every imagined step only adds Q.
       const fade = 1 - reset, belief = grow(P0, drift);
-      for (let i = 1; i <= Math.floor(drift); i++) show([XS[i], 0], grow(P0, i), C.alert, lerp(0.25, 0.5, fade), [4, 4]);
+      // Each future step keeps the starting size inside it, so the shaded ring is all the Q added by then.
+      for (let i = 1; i <= Math.floor(drift); i++) {
+        const now = eig(P0).r1, then = eig(grow(P0, i)).r1, round = (q, way) => Array.from({ length: 65 }, (_, j) => [XS[i] + q * Math.cos(way * j / 32 * Math.PI), q * Math.sin(way * j / 32 * Math.PI), Z]);
+        if (i < drift) { view.fill([...round(then, 1), ...round(now, -1)], S.rgba(C.alert, 0.6 * fade)); view.line(round(now, 1), { color: S.rgba(C.ink, 0.35 * fade), width: 1, close: true }); }
+        show([XS[i], 0], grow(P0, i), C.alert, lerp(0.25, 0.5, fade), [4, 4]);
+      }
       algebra = fade;
       if (drift > 0.01) {
         drone = here; ghost = 0.42 * fade * clamp(drift * 5);
@@ -274,7 +279,7 @@
       pieces = count > 0 ? [[`P${SUB[count]}  =  `, C.soft], ...sum] : [["P₀", C.ink, true]];
       nodes = null;
       write("prior", matrix(P0)); write("predict", `${matrix(P0)}<i>+ Q =</i>${matrix(grow(P0), "is-warm")}`);
-      write("drift", `${matrix(P0)}<i>+ ${Math.max(1, Math.round(drift))} Q =</i>${matrix(grow(P0, Math.max(1, Math.round(drift))), "is-warm")}`);
+      write("drift", `${matrix(P0)}<i>+ ${Math.max(1, count)} Q =</i>${matrix(grow(P0, Math.max(1, count)), "is-warm")}`);
     } else if (phase === "forward") {
       const k = step, prior = k === 1 ? P0 : run.steps[k - 1].after, now = run.steps[k], grown = mix(prior, now.before, move), enter = clamp((p - 0.3) / 0.02);
       for (let i = k + (squeeze > 0 ? 1 : 0); i <= N; i++) show(point(i), grow(P0, i), C.alert, 0.25, [4, 4]); // the no-look forecast still ahead
