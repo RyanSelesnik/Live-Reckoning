@@ -13,27 +13,27 @@
     <title>Live Reckoning: Moving to Observe, Observing to be Sure</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css" integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX" crossorigin="anonymous">
-    <link rel="stylesheet" href="styles.css?v=20261213-sketchbook-29">
+    <link rel="stylesheet" href="styles.css?v=20261213-sketchbook-31">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js" integrity="sha384-+7Keh381hSkXmXqnjC0JBM/kzsN6TFj+wMKychSLjTvJ8/0ElMde2uKl8i6p6Buj" crossorigin="anonymous"></script>
     <script defer src="math.js?v=20260914-katex-all-math"></script>
     <script src="motion-data.js" defer></script>
     <script src="chase-data.js" defer></script>
     <script src="optimization-data.js?v=20260913-formulation-2" defer></script>
     <script src="monte-carlo-data.js?v=20260913-formulation-2" defer></script>
-    <script src="scene3d.js?v=20261213-sketchbook-29" defer></script>
-    <script src="flight-scene.js?v=20261213-sketchbook-29" defer></script>
-    <script src="story-kit.js?v=20261213-sketchbook-29" defer></script>
-    <script src="opening-scene.js?v=20261213-sketchbook-29" defer></script>
-    <script src="parallax-scene.js?v=20261213-sketchbook-29" defer></script>
-    <script src="runs-scene.js?v=20261213-sketchbook-29" defer></script>
-    <script src="riccati-scene.js?v=20261213-sketchbook-29" defer></script>
-    <script src="plan-scene.js?v=20261213-sketchbook-29" defer></script>
-    <script src="diagram.js?v=20261213-sketchbook-29" defer></script>
-    <script src="feature-correspondence.js?v=20261213-sketchbook-29" defer></script>
-    <script src="riccati-explorer.js?v=20261213-sketchbook-29" defer></script>
-    <script src="optimization-view.js?v=20261213-sketchbook-29" defer></script>
-    <script src="monte-carlo-view.js?v=20261213-sketchbook-29" defer></script>
-    <script src="reading-timeline.js?v=20261213-sketchbook-29" defer></script>
+    <script src="scene3d.js?v=20261213-sketchbook-31" defer></script>
+    <script src="flight-scene.js?v=20261213-sketchbook-31" defer></script>
+    <script src="story-kit.js?v=20261213-sketchbook-31" defer></script>
+    <script src="opening-scene.js?v=20261213-sketchbook-31" defer></script>
+    <script src="parallax-scene.js?v=20261213-sketchbook-31" defer></script>
+    <script src="runs-scene.js?v=20261213-sketchbook-31" defer></script>
+    <script src="riccati-scene.js?v=20261213-sketchbook-31" defer></script>
+    <script src="plan-scene.js?v=20261213-sketchbook-31" defer></script>
+    <script src="diagram.js?v=20261213-sketchbook-31" defer></script>
+    <script src="feature-correspondence.js?v=20261213-sketchbook-31" defer></script>
+    <script src="riccati-explorer.js?v=20261213-sketchbook-31" defer></script>
+    <script src="optimization-view.js?v=20261213-sketchbook-31" defer></script>
+    <script src="monte-carlo-view.js?v=20261213-sketchbook-31" defer></script>
+    <script src="reading-timeline.js?v=20261213-sketchbook-31" defer></script>
   </head>
   <body class="in-opening">
     <header class="site-header" id="reading-timeline">
@@ -168,42 +168,52 @@
       </section>
 
 
-      <section class="scroll-scene" id="riccati-story" aria-label="How to move to minimise uncertainty" style="--screens: 8">
+      <section class="scroll-scene" id="riccati-story" aria-label="How to move to minimise uncertainty" style="--screens: 9.5">
         <div class="scroll-stage">
           <div class="scroll-canvas"><canvas aria-label="3D scene: a belief ellipse predicted and updated step by step along a path, with the trace drawn as area"></canvas></div>
           <div class="scroll-captions">
-            <div data-from="0" data-to="0.2"><div>
+            <div data-from="0" data-to="0.075"><div>
               <h2><span class="chap-num">Step 02</span>How to move to minimise uncertainty</h2>
-              <p>Without looking, every step adds the same <b class="c-alert" data-link="q">Q</b>. The ellipse only grows.</p>
-              <div class="live-math" data-live="drift"></div>
+              <p>Nothing has moved yet. The grey ellipse is how unsure the quadrotor is <b>now</b>: its prior, P₀.</p>
+              <div class="live-math" data-live="prior"></div>
             </div></div>
-            <div data-from="0.235" data-to="0.335"><div>
-              <h2>Predict: grow</h2>
-              <p>Flying on the IMU alone adds a little uncertainty, <b class="c-alert" data-link="q">Q</b>, in every direction.</p>
+            <div data-from="0.09" data-to="0.165"><div>
+              <h2>Imagine one step ahead</h2>
+              <p>If it flew this far on the IMU alone, it would be a little less sure: add <b class="c-alert" data-link="q">Q</b>, in every direction.</p>
               <div class="live-math" data-live="predict"></div>
             </div></div>
-            <div data-from="0.35" data-to="0.46"><div>
-              <h2>Look: squeeze</h2>
-              <p>A <b class="c-amber" data-link="sight">sightline</b> says nothing about distance. So it squeezes the <b class="c-teal" data-link="ellipse">ellipse</b> only across the line.</p>
+            <div data-from="0.185" data-to="0.268"><div>
+              <h2>Keep going into the future</h2>
+              <p>Every imagined step adds <b class="c-alert" data-link="q">Q</b> again. Without looking, the forecast only gets worse.</p>
+              <div class="live-math" data-live="drift"></div>
+            </div></div>
+            <div data-from="0.32" data-to="0.445"><div>
+              <h2>Now imagine it looks</h2>
+              <p>From there, a <b class="c-amber" data-link="sight">look</b> at the landmark would squeeze the <b class="c-teal" data-link="ellipse">ellipse</b>, but only across the line of sight. We can work this out before flying: only where it looks from matters.</p>
               <div class="live-math" data-live="look"></div>
             </div></div>
-            <div data-from="0.485" data-to="0.585"><div>
-              <h2>The score is an area</h2>
-              <p>Put a square on each half-axis. Together their <b class="c-blue" data-link="area">area</b> is the trace.</p>
+            <div data-from="0.465" data-to="0.56"><div>
+              <h2>Score the forecast</h2>
+              <p>Put a square on each half-axis. Their total <b class="c-blue" data-link="area">area</b> is the trace: one number for how unsure it would be.</p>
               <div class="live-math" data-live="trace"></div>
             </div></div>
-            <div data-from="0.605" data-to="0.725"><div>
-              <h2>Feed the answer back in</h2>
-              <p>Each ellipse starts the next step. Add up the <b class="c-blue" data-link="area">squares</b> as you go: that total is the score, J.</p>
+            <div data-from="0.58" data-to="0.675"><div>
+              <h2>Carry it forward</h2>
+              <p>Each forecast starts the next: step, look, repeat. Add up the <b class="c-blue" data-link="area">squares</b> along the way and this path gets one number: its score, J.</p>
               <div class="live-math" data-live="sum"></div>
             </div></div>
-            <div data-from="0.74" data-to="0.845"><div>
-              <h2>Now run it backwards</h2>
-              <p>Every ellipse carries into the ones after it. Working back adds up that effect. The <b class="c-plum" data-link="arrows">arrows</b> show which way to push each point.</p>
+            <div data-from="0.7" data-to="0.785"><div>
+              <h2>Every path has a score</h2>
+              <p>Bend the imagined path and its score changes. The <b class="c-plum" data-link="dot">dot</b> is the path above, and its height is the score. Try every path, and the scores make a landscape.</p>
+              <div class="live-math" data-live="score"></div>
             </div></div>
-            <div data-from="0.865" data-to="1"><div>
+            <div data-from="0.805" data-to="0.872"><div>
+              <h2>Which way is down?</h2>
+              <p>We want the lowest score. Running the forecast backwards gives the slope: the <b class="c-plum" data-link="arrows">arrows</b> show how to push each future point.</p>
+            </div></div>
+            <div data-from="0.9" data-to="1"><div>
               <h2>Roll downhill</h2>
-              <p>Each spot on this hill is a whole path, and height is its score. Flying straight sits near the top. The <b class="c-plum" data-link="arrows">arrows</b> point downhill, so the path bends and the <b class="c-blue" data-link="area">blue area</b> falls.</p>
+              <p>Take a small step that way, and repeat, like a ball rolling down a hill. The path bends, the <b class="c-blue" data-link="area">blue area</b> falls, and where it settles is the path to fly.</p>
               <div class="live-math" data-live="cost"></div>
             </div></div>
           </div>
@@ -590,7 +600,7 @@
               <button type="button" data-focus-button="camera" aria-pressed="false">Camera</button>
             </div>
             <div class="diagram-scroll">
-              <div id="system-diagram-slot" data-src="assets/system-diagram.svg?v=20261213-sketchbook-29">
+              <div id="system-diagram-slot" data-src="assets/system-diagram.svg?v=20261213-sketchbook-31">
                 <a href="assets/system-diagram.svg">Open the system diagram</a>
               </div>
             </div>
@@ -644,7 +654,7 @@
             <li><strong>Quadrotor model.</strong> Illustrative, not the flight hardware. The force arrow is computed from the recorded motion, without sensor noise.</li>
             <li><strong>Parallax ellipse.</strong> 1σ distance uncertainty from the recorded poses, assuming 1 px noise and known camera positions. Length is to scale; width is drawn thicker so it can be seen. This is the clearest example among the 30 landmarks both runs tracked. Across all 30 the two paths come out about equal, because landmarks off to the side give straight flight parallax too.</li>
             <li><strong>Camera image.</strong> Features OpenVINS tracked, reprojected from the recorded poses without measurement noise. Movement is the median over all tracks lasting at least one second, and includes camera rotation as well as parallax.</li>
-            <li><strong>Step 02.</strong> A live 2D toy problem with one known landmark and bearing-only looks, not the quadrotor model. Ellipses are 1σ. Squares sit on the half-axes a and b, so a² and b² are the eigenvalues of P and their sum is its trace. The hill is computed, not drawn by hand: its height is J plus a small cost for bending. The full landscape has five dimensions, one per point on the path. This is the flat slice that best follows the descent, and its height stays within 2% of the true score along the way.</li>
+            <li><strong>Step 02.</strong> A forecast, computed before any motion. It is a live 2D toy problem with one known landmark and bearing-only looks, not the quadrotor model. Ellipses are 1σ. Squares sit on the half-axes a and b, so a² and b² are the eigenvalues of P and their sum is its trace. The hill is computed, not drawn by hand: its height is J plus a small cost for bending. The full landscape has five dimensions, one per point on the path. This is the flat slice that best follows the descent, and its height stays within 2% of the true score along the way.</li>
             <li><strong>Plans.</strong> Solved in advance at 15 budgets; the display blends between neighbours. They assume one known landmark and were tested in a separate filter simulation, not OpenVINS.</li>
             <li><strong>Validation.</strong> Root-mean-square error of 200 nonlinear EKF trials per plan with matched noise. The trials test the ranking of open-loop plans, not closed-loop flight.</li>
             <li><strong>Thesis.</strong> MSc Control and Optimisation, Imperial College London, 2026. Supervised by Dr David Boyle.</li>

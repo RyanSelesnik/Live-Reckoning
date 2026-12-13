@@ -1,4 +1,6 @@
-// How-to-move scene: the 2D toy recursion unrolled one step at a time, in 3D and as algebra.
+// How-to-move scene: a forecast, not a flight. The real quadrotor waits at the start; everything
+// ahead of it is imagined and drawn ghosted or dashed. The 2D toy recursion is unrolled into the
+// future one step at a time, in 3D and as algebra.
 // Forward: predict (+Q), then look (U). The score tr P is drawn as what it is: the area of the
 // squares on the ellipse's two half-axes. Backward: sensitivities. Then gradient steps.
 (() => {
@@ -62,6 +64,9 @@
     const u = (i / NU * 2 - 1) * SPAN.u, v = (j / NV * 2 - 1) * SPAN.v; return { u, v, h: heightAt(u, v) };
   }));
   const tint = (a, b, k) => `rgb(${[1, 3, 5].map((i) => Math.round(lerp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), clamp(k)))).join(",")})`;
+  // A wander over the landscape: other paths to imagine, starting and ending with flying straight.
+  const pathAt = (u, v) => [0, ...E1.map((x, j) => x * u + E2[j] * v), 0];
+  const tourU = key([[0, 0], [0.25, -1.9], [0.5, -0.5], [0.75, 1.7], [1, 0]]), tourV = key([[0, 0], [0.25, 0.6], [0.5, -1.3], [0.75, 0.9], [1, 0]]), tourAt = (k) => [tourU(k), tourV(k)];
   let hill = null; // drawn once per size, then reused
   function hillImage(w, h, ratio) {
     if (hill && hill.w === w && hill.h === h && hill.ratio === ratio) return hill;
@@ -89,14 +94,23 @@
     });
     return (hill = { w, h, ratio, image, place, s });
   }
-  function drawHill(stage, box, tune) {
+  function drawHill(stage, box, tune, tour = null) {
     const { ctx } = stage, { image, place } = hillImage(Math.round(box.w), Math.round(box.h), Math.min(2, window.devicePixelRatio || 1));
     const spot = (t) => { const i = Math.min(STEPS - 1, Math.floor(t)), k = t - i; return [lerp(spots[i][0], spots[i + 1][0], k), lerp(spots[i][1], spots[i + 1][1], k)]; };
     const on = (u, v) => place(u, v, heightAt(u, v)), small = box.w < 420, R = small ? 6 : 8.5;
-    ctx.save(); ctx.translate(Math.round(box.x), Math.round(box.y)); ctx.drawImage(image, 0, 0, Math.round(box.w), Math.round(box.h));
+    ctx.save(); ctx.translate(Math.round(box.x), Math.round(box.y)); K.faded(ctx, tour === null ? 1 : clamp((tour - 0.3) / 0.5), () => ctx.drawImage(image, 0, 0, Math.round(box.w), Math.round(box.h)));
     const note = (words, [x, y], align = "center") => { ctx.font = `12px ${S.SANS}`; ctx.textAlign = align; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(250,249,246,.8)"; ctx.strokeText(words, x, y); ctx.fillStyle = C.soft; ctx.fillText(words, x, y); };
     const top = on(0, 0); note("fly straight", [top[0], top[1] - 24]);
-    if (!small) { const other = on(-2, 0.6); note("bend the other way", [other[0], other[1] + 4]); }
+    if (tour !== null) {
+      // Each path tried so far, standing at the height of its score.
+      const past = clamp((1 - tour) / 0.15) * (1 - 0.6 * clamp((tour - 0.3) / 0.5));
+      for (let k = 0; k <= tour; k += 1 / 44) { const q = tourAt(k), foot = place(...q, LOW - 0.03), head = on(...q); ctx.strokeStyle = S.rgba(C.plum, 0.28 * past); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...foot); ctx.lineTo(...head); ctx.stroke(); ctx.fillStyle = S.rgba(C.plum, 0.6 * past); ctx.beginPath(); ctx.arc(...head, 2.2, 0, 7); ctx.fill(); }
+      const q = tourAt(tour), foot = place(...q, LOW - 0.03), head = on(...q), dot = stage.linked("dot", 1 - clamp((tour - 0.5) * 4));
+      ctx.strokeStyle = C.plum; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(...foot); ctx.lineTo(...head); ctx.stroke();
+      ctx.fillStyle = C.plum; ctx.beginPath(); ctx.arc(...head, R * (0.8 + 0.25 * dot), 0, 7); ctx.fill();
+      if (Math.hypot(...q) > 0.7) note("this path", [head[0], head[1] - 16]);
+      ctx.restore(); return;
+    }
     const trail = []; for (let t = 0; t < tune; t += 0.1) trail.push(on(...spot(t))); trail.push(on(...spot(tune)));
     ctx.strokeStyle = S.rgba(C.plum, 0.75); ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.beginPath(); trail.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke();
     const [x, y] = on(...spot(tune)), i = Math.min(STEPS - 1, Math.floor(tune)), rolled = lerp(walked[i], walked[i + 1], tune - i) * 9;
@@ -127,14 +141,16 @@
   const live = Object.fromEntries([...story.querySelectorAll("[data-live]")].map((n) => [n.dataset.live, n]));
   const write = (name, html) => { if (live[name] && live[name].innerHTML !== html) live[name].innerHTML = html; };
 
+  const firstStep = key([[0.085, 0], [0.155, 1]]), restOfSteps = key([[0.18, 1], [0.255, 5]]);
   const track = {
-    drift: key([[0.04, 0], [0.18, 5]]), reset: key([[0.19, 0], [0.22, 1]]), squares: key([[0.48, 0], [0.55, 1]]),
-    close: key([[0.22, 0], [0.28, 1], [0.58, 1], [0.64, 0]]),
-    azim: key([[0, -112], [0.2, -98], [0.3, -100], [0.56, -84], [0.72, -84], [0.84, -92], [1, -98]]), elev: key([[0, 30], [0.2, 42], [0.3, 56], [0.56, 64], [0.7, 52], [1, 46]]),
-    dist: key([[0, 10.5], [0.22, 12], [1, 12.5]])
+    // Prior, one step ahead, all steps ahead; then back to step one to add the imagined looks.
+    drift: (p) => p < 0.17 ? firstStep(p) : restOfSteps(p), reset: key([[0.268, 0], [0.295, 1]]), squares: key([[0.455, 0], [0.525, 1]]),
+    close: key([[0, 1], [0.165, 1], [0.21, 0], [0.265, 0], [0.32, 1], [0.555, 1], [0.6, 0]]),
+    azim: key([[0, -108], [0.16, -100], [0.25, -98], [0.33, -100], [0.54, -84], [0.7, -88], [0.88, -92], [1, -98]]), elev: key([[0, 50], [0.16, 54], [0.25, 42], [0.33, 56], [0.54, 64], [0.68, 52], [1, 46]]),
+    dist: key([[0, 12], [1, 12.5]])
   };
-  // First step fills 0.24–0.45 in close-up; the other four follow once the trace is explained.
-  const forwardAt = (p) => p < 0.6 ? Math.min(0.9999, clamp((p - 0.24) / 0.21)) : 1 + 4 * clamp((p - 0.6) / 0.085);
+  // The first imagined look fills 0.325–0.43 in close-up; steps two to five follow the trace.
+  const forwardAt = (p) => p < 0.575 ? Math.min(0.9999, 0.45 + 0.55 * clamp((p - 0.325) / 0.105)) : 1 + 4 * clamp((p - 0.575) / 0.08);
   const linear = (p, a, b) => clamp((p - a) / (b - a));
 
   // The unrolled recursion as a strip of beliefs, filled in as the recursion reaches them.
@@ -171,6 +187,10 @@
       }
       ctx.globalAlpha = 1;
     });
+    if (backward === null) {
+      ctx.font = `600 11px ${S.SANS}`; ctx.textAlign = "center"; ctx.fillStyle = C.ink; ctx.fillText("now", box.x, box.y - r - 12);
+      ctx.textAlign = "left"; ctx.fillStyle = C.soft; ctx.font = `11px ${S.SANS}`; ctx.fillText("forecast →", box.x + gap - r, box.y - r - 12);
+    }
   }
   // Coloured one-line formula, shrunk to fit; the newest pieces are bold.
   function formula(stage, x, y, width, pieces) {
@@ -194,23 +214,24 @@
   K.createStage(story, (stage, p, clock) => {
     const { view, ctx, text } = stage, phone = stage.isPhone(), spin = K.spinAt(clock), close = track.close(p);
     const drift = track.drift(p), reset = track.reset(p), forward = forwardAt(p), unfold = track.squares(p);
-    const phase = p < 0.225 ? "drift" : p < 0.73 ? "forward" : p < 0.855 ? "backward" : "tune";
-    const backward = phase === "backward" ? linear(p, 0.74, 0.83) * (N + 0.6) : null, tune = stepAt(linear(p, 0.875, 0.98));
-    const n = Math.min(STEPS - 1, Math.floor(tune)), ys = mix(schedule[n], schedule[n + 1], tune - n), run = rollout(ys);
+    const phase = p < 0.3 ? "drift" : p < 0.69 ? "forward" : p < 0.795 ? "explore" : p < 0.885 ? "backward" : "tune";
+    const backward = phase === "backward" ? linear(p, 0.805, 0.865) * (N + 0.6) : null, tune = stepAt(linear(p, 0.905, 0.985));
+    const n = Math.min(STEPS - 1, Math.floor(tune)), tour = linear(p, 0.7, 0.78), free = phase === "tune" || phase === "explore";
+    const ys = phase === "explore" ? pathAt(...tourAt(tour)) : mix(schedule[n], schedule[n + 1], tune - n), run = rollout(ys);
     const step = Math.min(N, Math.floor(forward) + 1), part = forward - step + 1;
     const move = part >= 1 ? 1 : clamp(part / 0.45), squeeze = clamp((part - 0.5) / 0.4);
     const here = phase === "forward" ? [...curve(ys, step - 1 + move * move * (3 - 2 * move)), Z] : [...curve(ys, drift), Z];
-    const rise = clamp((p - 0.845) / 0.025), wide = [phone ? 5.3 : 4.9, 0, (phone ? -0.6 : -0.9) - rise * (phone ? 2.2 : 1.1)];
-    stage.camera({ azim: track.azim(p), elev: track.elev(p), dist: lerp(track.dist(p) * (phone ? 1.25 : 1), phone ? 2.7 : 3.7, close), target: mix(wide, [phase === "forward" ? here[0] : lerp(XS[1], 0, close), 0, 0.62], close), clock });
+    const rise = clamp((p - 0.675) / 0.03), wide = [phone ? 5.3 : 4.9, 0, (phone ? -0.6 : -0.9) - rise * (phone ? 2.2 : 1.1)];
+    stage.camera({ azim: track.azim(p), elev: track.elev(p), dist: lerp(track.dist(p) * (phone ? 1.25 : 1), phone ? 2.7 : 3.7, close), target: mix(wide, [phase === "forward" ? here[0] : p < 0.23 ? here[0] * (phone ? 0.6 : 0.7) : XS[1], 0, 0.62], close), clock });
     view.grid({ x: [0, 11, 1], y: [-2, 2, 1] });
     const point = (k) => [XS[k], ys[k], Z], mark = [...LANDMARK, Z];
-    view.line(Array.from({ length: 73 }, (_, i) => [...curve(ys, i / 12), Z]), { color: S.rgba(C.ink, phase === "tune" ? 0.9 : 0.35), width: phase === "tune" ? 2.4 : 1.4 });
+    view.line(Array.from({ length: 73 }, (_, i) => [...curve(ys, i / 12), Z]), { color: S.rgba(C.ink, free ? 0.85 : 0.4), width: free ? 2.2 : 1.5, dash: [7, 5] });
     view.line([mark, [...LANDMARK, 0]], { color: S.rgba(C.amber, 0.5), dash: [2, 3] });
     // Emphasis shared by the caption words and the picture.
     const bump = (a, b) => clamp((p - a) / 0.015) * clamp((b - p) / 0.015);
     const on = {
-      q: stage.linked("q", Math.max(bump(0.05, 0.2), bump(0.25, 0.335))), sight: stage.linked("sight", bump(0.345, 0.385)), ellipse: stage.linked("ellipse", bump(0.385, 0.46)),
-      area: stage.linked("area", Math.max(bump(0.5, 0.585), bump(0.61, 0.725), bump(0.93, 1.02))), arrows: stage.linked("arrows", Math.max(bump(0.75, 0.845), bump(0.865, 0.93)))
+      q: stage.linked("q", bump(0.09, 0.26)), sight: stage.linked("sight", bump(0.33, 0.365)), ellipse: stage.linked("ellipse", bump(0.365, 0.44)),
+      area: stage.linked("area", Math.max(bump(0.475, 0.56), bump(0.585, 0.68), bump(0.95, 1.02))), arrows: stage.linked("arrows", Math.max(bump(0.805, 0.88), bump(0.895, 0.94)))
     };
     const show = (at, P, colour, strength, dash) => {
       const e = ellipse(at, P); if (!dash) view.fill(e, S.rgba(colour, 0.2 * strength));
@@ -235,34 +256,34 @@
     let drone = null, ghost = 1, algebra = 1, nodes = Array.from({ length: 11 }, () => ({ P: P0, on: 0 })), pieces = nested(0, 0);
     nodes[0].on = 1;
     if (phase === "drift") {
-      // No looks at all: every step only adds Q.
-      const fade = 1 - reset, k = Math.min(N - 1, Math.floor(drift)), f = drift - k;
-      for (let i = 0; i <= Math.floor(drift); i++) show([XS[i], 0], grow(P0, i), C.alert, 0.45 * fade, [4, 4]);
-      drone = here; ghost = algebra = fade; show(drone, grow(P0, drift), C.alert, fade);
+      // No looks yet: every imagined step only adds Q.
+      const fade = 1 - reset, belief = grow(P0, drift);
+      for (let i = 1; i <= Math.floor(drift); i++) show([XS[i], 0], grow(P0, i), C.alert, lerp(0.25, 0.5, fade), [4, 4]);
+      algebra = fade;
+      if (drift > 0.01) {
+        drone = here; ghost = 0.42 * fade * clamp(drift * 5);
+        const r0 = eig(P0).r1, r1 = eig(belief).r1, ring = (q, way) => Array.from({ length: 65 }, (_, i) => [drone[0] + q * Math.cos(way * i / 32 * Math.PI), drone[1] + q * Math.sin(way * i / 32 * Math.PI), Z]);
+        show(drone, P0, C.ink, 0.45 * ghost / 0.42);
+        view.fill([...ring(r1, 1), ...ring(r0, -1)], S.rgba(C.alert, 0.85 * fade)); // everything added so far, true scale
+        view.line(ring(r1, 1), { color: S.rgba(C.alert, fade), width: 1.6, close: true });
+        const push = 0.16 * Math.sin(Math.PI * clamp(drift));
+        if (push > 0.03) for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 6 * Math.PI, d = (q) => [drone[0] + Math.cos(a) * q, drone[1] + Math.sin(a) * q, Z]; view.arrow(d(r1 + 0.03), d(r1 + 0.03 + push), C.alert, 1.5); }
+        text([drone[0] + r1 * 0.6, drone[1] + r1 * 0.8, Z], "+Q: IMU noise", { color: C.alert, weight: 600, dx: 22, dy: -30, leader: true, alpha: close * fade * clamp(drift * 5 - 0.5) });
+      }
       const count = Math.ceil(drift - 0.05), sum = [["P₀", C.ink]]; for (let i = 1; i <= count; i++) sum.push([" + Q", C.alert, i === count]);
       pieces = count > 0 ? [[`P${SUB[count]}  =  `, C.soft], ...sum] : [["P₀", C.ink, true]];
       nodes = null;
-      write("drift", `${matrix(grow(P0, k))}<i>+ Q =</i>${matrix(grow(P0, k + f), "is-warm")}`);
+      write("prior", matrix(P0)); write("predict", `${matrix(P0)}<i>+ Q =</i>${matrix(grow(P0), "is-warm")}`);
+      write("drift", `${matrix(P0)}<i>+ ${Math.max(1, Math.round(drift))} Q =</i>${matrix(grow(P0, Math.max(1, Math.round(drift))), "is-warm")}`);
     } else if (phase === "forward") {
-      const k = step, prior = k === 1 ? P0 : run.steps[k - 1].after, now = run.steps[k], grown = mix(prior, now.before, move), enter = clamp((p - 0.225) / 0.02);
+      const k = step, prior = k === 1 ? P0 : run.steps[k - 1].after, now = run.steps[k], grown = mix(prior, now.before, move), enter = clamp((p - 0.3) / 0.02);
+      for (let i = k + (squeeze > 0 ? 1 : 0); i <= N; i++) show(point(i), grow(P0, i), C.alert, 0.25, [4, 4]); // the no-look forecast still ahead
       for (let i = 1; i < k; i++) { show(point(i), run.steps[i].before, C.alert, 0.28, [4, 4]); show(point(i), run.steps[i].after, C.teal, 0.8); squares(point(i), run.steps[i].after, 1, 0.9); }
-      drone = here; ghost = lerp(1, 0.12, unfold * close) * enter; algebra = enter;
-      if (k === 1 && squeeze === 0) {
-        // Uncertainty added while flying on the IMU alone, as a true-scale ring around the old belief.
-        const r0 = eig(P0).r1, r1 = eig(grown).r1;
-        show(drone, P0, C.ink, enter);
-        if (move > 0) {
-          const ring = (r, way) => Array.from({ length: 65 }, (_, i) => [drone[0] + r * Math.cos(way * i / 32 * Math.PI), drone[1] + r * Math.sin(way * i / 32 * Math.PI), Z]);
-          view.fill([...ring(r1, 1), ...ring(r0, -1)], S.rgba(C.alert, 0.9));
-          const push = 0.16 * Math.sin(Math.PI * move);
-          if (push > 0.03) for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 6 * Math.PI, d = (r) => [drone[0] + Math.cos(a) * r, drone[1] + Math.sin(a) * r, Z]; view.arrow(d(r1 + 0.03), d(r1 + 0.03 + push), C.alert, 1.5); }
-        }
-        text([drone[0] + r1 * 0.6, drone[1] + r1 * 0.8, Z], "+Q: IMU noise", { color: C.alert, weight: 600, dx: 22, dy: -30, leader: true, alpha: enter * clamp(move * 5 - 0.5) });
-      }
+      drone = here; ghost = lerp(0.42, 0.12, unfold * close) * enter; algebra = enter;
       if (squeeze > 0) {
         show(drone, now.before, C.alert, 0.5, [4, 4]);
         const look = part >= 1 ? 1 : Math.sin(Math.min(1, squeeze * 1.4) * Math.PI / 2), fade = lerp(1, 0.3, unfold);
-        K.faded(ctx, look * fade, () => { view.line([drone, mark], { color: S.rgba(C.amber, 0.2), width: 7 + 6 * on.sight }); view.line([drone, mark], { color: C.amber, width: 1.8 + on.sight }); });
+        K.faded(ctx, look * fade, () => { view.line([drone, mark], { color: S.rgba(C.amber, 0.2), width: 7 + 6 * on.sight }); view.line([drone, mark], { color: C.amber, width: 1.8 + on.sight, dash: [9, 6] }); });
         if (k === 1 && squeeze < 1) { // squeezed only across the sightline
           const d = [mark[0] - drone[0], mark[1] - drone[1]], l = Math.hypot(...d), across = [-d[1] / l, d[0] / l], r = eig(mix(now.before, now.after, squeeze)).r2;
           K.faded(ctx, clamp(squeeze * 6), () => [-0.5, -0.25, 0, 0.25, 0.5].forEach((t) => [-1, 1].forEach((side) => { const q = (v) => [drone[0] + d[0] / l * t * 0.8 + across[0] * side * v, drone[1] + d[1] / l * t * 0.8 + across[1] * side * v, Z]; view.arrow(q(r + 0.34), q(r + 0.08), C.teal, 1.8); })));
@@ -270,27 +291,27 @@
       }
       const belief = squeeze > 0 ? mix(now.before, now.after, squeeze) : grown;
       const cooled = clamp(squeeze * 4);
-      if (k > 1 || squeeze > 0) { if (cooled < 1) show(drone, belief, C.alert, 1 - cooled); show(drone, belief, C.teal, cooled); }
+      if (cooled < 1) show(drone, belief, C.alert, (1 - cooled) * enter);
+      if (cooled > 0) show(drone, belief, C.teal, cooled);
       squares(drone, belief, unfold * (k === 1 ? 1 : squeeze), 1, close > 0.6);
       nodes.forEach((node, i) => {
         if (!i) return; const j = Math.ceil(i / 2), looked = i % 2 === 0; node.P = looked ? run.steps[j].after : run.steps[j].before;
         node.on = j < k ? 1 : j > k ? 0 : looked ? squeeze : move; node.now = j === k && (looked ? squeeze > 0 : squeeze === 0);
       });
-      pieces = k === 1 && move === 0 ? nested(0, 0) : nested(k, squeeze > 0 ? 1 : 0);
+      pieces = nested(k, squeeze > 0 ? 1 : 0);
       const e = eig(belief), done = run.steps.slice(1, k + 1).filter((q, i) => i < k - 1 || squeeze === 1);
-      if (unfold > 0.02 && p < 0.59) pieces = [["tr P₁⁺  =  ", C.soft], ["a² + b²", C.blue, true], ["  =  area of both squares  =  ", C.soft], [`${(e.r1 ** 2 + e.r2 ** 2).toFixed(3)} m²`, C.blue, true]];
+      if (unfold > 0.02 && p < 0.565) pieces = [["tr P₁⁺  =  ", C.soft], ["a² + b²", C.blue, true], ["  =  area of both squares  =  ", C.soft], [`${(e.r1 ** 2 + e.r2 ** 2).toFixed(3)} m²`, C.blue, true]];
       else if (done.length === N) pieces = [["J  =  ", C.soft], ...done.flatMap((q, i) => [[i ? " + " : "", C.soft], [`tr P${SUB[i + 1]}`, C.blue, true]]), ["  =  all the blue area  =  ", C.soft], [`${run.J.toFixed(2)} m²`, C.blue, true]];
-      write("predict", `${matrix(P0)}<i>+ Q =</i>${matrix(run.steps[1].before, "is-warm")}`);
       write("look", `${matrix(run.steps[1].before, "is-warm")}<i>look →</i>${matrix(k > 1 ? run.steps[1].after : mix(run.steps[1].before, run.steps[1].after, squeeze), "is-cool")}`);
       write("trace", `${matrix(run.steps[1].after, "is-trace")}<i>diagonal sum = ${(run.steps[1].after[0] + run.steps[1].after[2]).toFixed(3)} m²</i>`);
       write("sum", `J = ${done.reduce((t, q) => t + q.after[0] + q.after[2], 0).toFixed(2)} m² <small>after ${done.length} ${done.length === 1 ? "look" : "looks"}</small>`);
     } else {
       const g = gradient(ys);
       for (let i = 1; i <= N; i++) {
-        show(point(i), run.steps[i].after, C.teal, 0.9); squares(point(i), run.steps[i].after, 1, phase === "tune" ? 0.95 : 0.4);
-        view.line([point(i), mark], { color: S.rgba(C.amber, phase === "tune" ? 0.5 : 0.2), width: 1.2 });
+        show(point(i), run.steps[i].after, C.teal, 0.9); squares(point(i), run.steps[i].after, 1, free ? 0.95 : 0.4);
+        view.line([point(i), mark], { color: S.rgba(C.amber, free ? 0.5 : 0.2), width: 1.2 });
         nodes[2 * i - 1] = { P: run.steps[i].before, on: 1 }; nodes[2 * i] = { P: run.steps[i].after, on: 1 };
-        const lit = phase === "tune" ? 1 : clamp((backward - (N - i)) * 1.5), size = clamp(Math.abs(g[i]) * 4, 0.35, 1.5) * lit;
+        const lit = phase === "tune" ? 1 : phase === "explore" ? 0 : clamp((backward - (N - i)) * 1.5), size = clamp(Math.abs(g[i]) * 4, 0.35, 1.5) * lit;
         if (Math.abs(g[i]) > 0.008 && lit > 0.05) view.arrow(point(i), [XS[i], ys[i] - Math.sign(g[i]) * size, Z], C.plum, 2.4 + 1.4 * on.arrows);
       }
       if (phase === "backward") {
@@ -299,17 +320,27 @@
         pieces = [["I", C.plum, k === N]];
         for (let i = N; i > k; i--) pieces = [["I + ", C.plum, i === k + 1], [`A${SUB[i]}ᵀ( `, C.teal, i === k + 1], ...pieces, [` )A${SUB[i]}`, C.teal, i === k + 1]];
         pieces.unshift([`∂J/∂P${SUB[k]}  =  `, C.soft]);
-      } else drone = [...curve(ys, K.still ? 3 : clock / 1000 % 6), Z];
+      } else if (phase === "tune") { drone = [...curve(ys, K.still ? 3 : clock / 1000 % 6), Z]; ghost = 0.42; }
+      write("score", `J = ${run.J.toFixed(2)} m² <small>for this path</small>`);
       write("cost", `J = ${run.J.toFixed(2)} m² <small>${tune > 0.5 ? `−${(100 * (1 - run.J / costs[0])).toFixed(0)}% after ${Math.round(tune)} steps` : "straight path"}</small>`);
     }
-    if (drone) K.faded(ctx, ghost, () => stage.drawModel({ p: drone, R: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, lerp(1.15, 0.8, close), 0, { amount: 0 }, spin));
+    // The real quadrotor, still waiting at the start with its prior.
+    const size = lerp(1.15, 0.8, close), level = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], start = [0, 0, Z];
+    const present = p < 0.23 ? 1 : 1 - close; // out of the way while the camera studies one future step
+    K.faded(ctx, present, () => stage.drawModel({ p: start, R: level }, size, 0, { amount: 0 }, spin * 0.25)); if (present > 0.02) show(start, P0, C.ink, 0.9 * present);
+    text(start, "now", { weight: 700, align: "center", alpha: present, dy: lerp(38, phone ? 62 : 128, close) });
+    const ahead = phase === "drift" ? Math.max(1, Math.ceil(drift - 0.05)) : step;
+    if (drone && phase !== "tune") text(drone, close > 0.5 ? `imagined, ${ahead} ${ahead === 1 ? "step" : "steps"} ahead` : "imagined", { color: C.soft, align: "center", dy: close > 0.5 && !phone ? 128 : phone ? (close > 0.5 ? 62 : -36) : -42, alpha: ghost / 0.42 * (1 - unfold * close) * (phase === "forward" && step === 1 ? clamp(1 - squeeze * 8) : 1) });
+    if (drone) K.faded(ctx, ghost, () => stage.drawModel({ p: drone, R: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, size, 0, { amount: 0 }, spin));
     if (close < 0.5) { view.dot(mark, 6, C.amber, "#FFFFFF"); text(mark, "landmark", { color: "#86683A", dx: 4, dy: -14, weight: 600, align: "center" }); }
-    else if (squeeze > 0 && unfold < 0.5) text([3.1, -0.1, Z], "to the landmark →", { color: "#86683A", weight: 600, dy: -12, align: "center" });
+    else if (squeeze > 0 && unfold < 0.5) text([3.1, -0.1, Z], "imagined look →", { color: "#86683A", weight: 600, dy: -12, align: "center" });
+
+    if (close < 1) for (let i = 1; i <= N; i++) text(point(i), `+${i}`, { color: C.soft, dy: -24, align: "center", alpha: 0.8 * (1 - close) * (phase === "drift" ? clamp((p - 0.17) / 0.03) : 1) });
 
     // Algebra under the picture: strip of beliefs and the same thing written out.
     const box = phone ? { x: 24, w: view.w - 48, y: view.h * 0.82 } : { x: view.w * 0.46, w: view.w * 0.49, y: view.h * 0.775 };
-    if (phase === "tune") {
-      drawHill(stage, phone ? { x: 0, y: view.h * 0.47, w: view.w, h: view.h * 0.53 } : { x: view.w * 0.44, y: view.h * 0.54, w: view.w * 0.53, h: view.h * 0.43 }, tune);
+    if (free) {
+      drawHill(stage, phone ? { x: 0, y: view.h * 0.47, w: view.w, h: view.h * 0.53 } : { x: view.w * 0.44, y: view.h * 0.54, w: view.w * 0.53, h: view.h * 0.43 }, tune, phase === "explore" ? tour : null);
     } else {
       if (nodes && algebra > 0.5) strip(stage, box, nodes, backward);
       K.faded(ctx, algebra, () => formula(stage, box.x - 10, nodes ? box.y + (phone ? 50 : 72) : box.y, box.w + 20, pieces));
