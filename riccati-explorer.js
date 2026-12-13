@@ -127,10 +127,10 @@
       m.append(el("path", { d: "M0 0.5 L7.5 4 L0 7.5 Z", fill: color }));
       defs.append(m);
     };
-    addMarker("dag-arr-blue", "#426b78");
-    addMarker("dag-arr-ochre", "#98724b");
-    addMarker("dag-arr-muted", "#8d979c");
-    addMarker("dag-arr-grad", "#b34a36");
+    addMarker("dag-arr-blue", "#0f766e");
+    addMarker("dag-arr-ochre", "#b85d19");
+    addMarker("dag-arr-muted", "#94a3b8");
+    addMarker("dag-arr-grad", "#7a3e65");
     dagSvg.append(defs);
 
     // P0 start pill on the far left
@@ -352,14 +352,14 @@
       id: "traj-arr-grad", viewBox: "0 0 8 8", refX: 6.5, refY: 4,
       markerWidth: 6.5, markerHeight: 6.5, orient: "auto"
     });
-    mGrad.append(el("path", { d: "M0 0.5 L7.5 4 L0 7.5 Z", fill: "#b34a36" }));
+    mGrad.append(el("path", { d: "M0 0.5 L7.5 4 L0 7.5 Z", fill: "#7a3e65" }));
     defs.append(mGrad);
     trajSvg.append(defs);
 
     // Subtle reference centerline & grid
     trajSvg.append(
       el("line", { x1: sx(0), x2: sx(10.5), y1: sy(0), y2: sy(0), class: "rtraj-baseline" }),
-      el("text", { x: m.l, y: 14, class: "rtraj-axis" }, "top-down trajectory & 1σ covariance ellipses · drag any knot k or landmark ℓ")
+      el("text", { x: m.l, y: 14, class: "rtraj-axis" }, "top-down view · 1σ ellipses · drag any knot or the landmark")
     );
 
     // Smooth path curve through all 7 points
@@ -672,4 +672,15 @@
   }
 
   render();
+
+  // Play the optimisation once when the sketch first comes into view, unless already in use.
+  let touched = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const frame = trajSvg.closest(".riccati-frame");
+  ["pointerdown", "keydown"].forEach((type) => frame.addEventListener(type, () => { touched = true; }, { once: true }));
+  const watcher = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    watcher.disconnect();
+    if (!touched) stageButtons.find((btn) => btn.dataset.riccatiStage === "optimise").click();
+  }, { threshold: 0.6 });
+  watcher.observe(trajSvg);
 })();

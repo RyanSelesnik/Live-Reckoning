@@ -28,8 +28,10 @@
   );
   const yCeiling = Math.ceil(maxErr * 10) / 10;
 
-  const W = 960;
+  // Phones get a narrower drawing, so labels are not scaled down to nothing.
+  const W = window.innerWidth <= 780 ? 340 : 960;
   const H = 68;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const pad = { l: 42, r: 74, t: 10, b: 14 };
   const sx = (t) => pad.l + ((t - tStart) / (tEnd - tStart)) * (W - pad.l - pad.r);
   const sy = (e) => H - pad.b - (e / yCeiling) * (H - pad.t - pad.b);

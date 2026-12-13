@@ -24,18 +24,25 @@
   let trackStart = 0;
   let trackSpan = 0;
   let ticking = false;
+  let vertical = false; // left rail on wide screens, top bar otherwise
 
   function measureTrack() {
+    vertical = getComputedStyle(header).position === 'fixed';
     const navRect = nav.getBoundingClientRect();
     dotCenters = stops.map(({ dot }) => {
       const r = dot.getBoundingClientRect();
-      return r.left - navRect.left + r.width * 0.5;
+      return vertical
+        ? r.top - navRect.top + r.height * 0.5
+        : r.left - navRect.left + r.width * 0.5;
     });
     trackStart = dotCenters[0];
     trackSpan = Math.max(0, dotCenters[dotCenters.length - 1] - trackStart);
-    track.style.left = `${trackStart}px`;
-    track.style.width = `${trackSpan}px`;
-    fill.style.left = `${trackStart}px`;
+    const [start, size] = vertical ? ['top', 'height'] : ['left', 'width'];
+    track.removeAttribute('style');
+    fill.removeAttribute('style');
+    track.style[start] = `${trackStart}px`;
+    track.style[size] = `${trackSpan}px`;
+    fill.style[start] = `${trackStart}px`;
   }
 
   function update() {
@@ -48,8 +55,8 @@
 
     header.classList.toggle('is-scrolled', scrollY > 18);
 
-    // Reading reference line slightly below the sticky bar
-    const headerH = header.getBoundingClientRect().height || 52;
+    // Reading reference line slightly below the sticky bar (or the window top, beside the rail)
+    const headerH = vertical ? 0 : header.getBoundingClientRect().height || 52;
     const anchorOffset = headerH + Math.min(140, window.innerHeight * 0.22);
     const anchorY = scrollY + anchorOffset;
 
@@ -63,30 +70,30 @@
     // If user is at the very bottom of the page, complete the timeline cleanly
     const atBottom = scrollY >= maxScroll - 4;
     let activeIdx = 0;
-    let continuousX = trackStart;
+    let progress = trackStart;
 
     if (atBottom) {
       activeIdx = stops.length - 1;
-      continuousX = dotCenters[stops.length - 1] ?? trackStart + trackSpan;
+      progress = dotCenters[stops.length - 1] ?? trackStart + trackSpan;
     } else {
       for (let i = 0; i < stops.length; i++) {
         if (anchorY >= tops[i]) activeIdx = i;
       }
 
       if (activeIdx >= stops.length - 1) {
-        continuousX = dotCenters[stops.length - 1] ?? trackStart + trackSpan;
+        progress = dotCenters[stops.length - 1] ?? trackStart + trackSpan;
       } else {
         const segStart = tops[activeIdx];
         const segEnd = Math.max(segStart + 1, tops[activeIdx + 1]);
         const frac = Math.max(0, Math.min(1, (anchorY - segStart) / (segEnd - segStart)));
         const x0 = dotCenters[activeIdx] ?? trackStart;
         const x1 = dotCenters[activeIdx + 1] ?? x0;
-        continuousX = x0 + (x1 - x0) * frac;
+        progress = x0 + (x1 - x0) * frac;
       }
     }
 
-    const fillWidth = Math.max(0, Math.min(trackSpan, continuousX - trackStart));
-    fill.style.width = `${fillWidth}px`;
+    const fillLength = Math.max(0, Math.min(trackSpan, progress - trackStart));
+    fill.style[vertical ? 'height' : 'width'] = `${fillLength}px`;
 
     stops.forEach(({ link }, i) => {
       let state = 'future';

@@ -42,65 +42,65 @@
     @font-face { font-family: &quot;Latin Modern Roman&quot;; src: url(&quot;assets/fonts/lmroman10-regular.otf&quot;) format(&quot;opentype&quot;), url(&quot;fonts/lmroman10-regular.otf&quot;) format(&quot;opentype&quot;); font-style: normal; }
     @font-face { font-family: &quot;Latin Modern Roman&quot;; src: url(&quot;assets/fonts/lmroman10-italic.otf&quot;) format(&quot;opentype&quot;), url(&quot;fonts/lmroman10-italic.otf&quot;) format(&quot;opentype&quot;); font-style: italic; }
     text { user-select: none; }
-    .math { font-family: &quot;Latin Modern Roman&quot;, Georgia, serif; font-size: 27px; font-style: italic; fill: #182126; }
+    .math { font-family: &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, serif; font-size: 27px; font-style: italic; fill: #1e293b; }
     .sub { baseline-shift: sub; font-size: 67%; }
     .super { baseline-shift: super; font-size: 67%; }
-    .world-layer circle, .landmark, .imu-body-origin { fill: #182126; }
+    .world-layer circle, .landmark, .imu-body-origin { fill: #1e293b; }
     .axis, .pose-leader, .body-gravity, .signal-path, .camera-axis, .pixel-axis, .imu-world-up, .imu-body-vector, .imu-body-spin { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .axis { stroke: #182126; stroke-width: 2.5; }
+    .axis { stroke: #1e293b; stroke-width: 2.5; }
     .frame-label { font-size: 30px; }
     .frame-axis-label { font-size: 22px; }
-    .frame-symbol { fill: #182126; font-size: 25px; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
-    .frame-origin { fill: #fff; stroke: #182126; stroke-width: 2.5; }
-    .pose-leader { stroke: #788085; stroke-width: 1.7; stroke-dasharray: 1 10; }
-    .pose-label { fill: #788085; font-size: 21px; }
+    .frame-symbol { fill: #1e293b; font-size: 25px; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+    .frame-origin { fill: #fff; stroke: #1e293b; stroke-width: 2.5; }
+    .pose-leader { stroke: #64748b; stroke-width: 1.7; stroke-dasharray: 1 10; }
+    .pose-label { fill: #64748b; font-size: 21px; }
     .transform-label { paint-order: stroke; stroke: #fff; stroke-width: 9px; stroke-linejoin: round; }
-    .imu-world-up { stroke: #b8c4ca; stroke-width: 1.3; stroke-dasharray: 4 7; }
+    .imu-world-up { stroke: #cbd5e1; stroke-width: 1.3; stroke-dasharray: 4 7; }
     .imu-body-vector { stroke-width: 3; }
-    .imu-body-x { stroke: #c45c55; }
-    .imu-body-y { stroke: #438d69; }
-    .imu-body-z { stroke: #3e7c9b; }
-    .imu-body-force { stroke: #7565ae; stroke-width: 4; }
-    .imu-body-spin { stroke: #182126; stroke-width: 1.8; }
+    .imu-body-x { stroke: #dc2626; }
+    .imu-body-y { stroke: #059669; }
+    .imu-body-z { stroke: #2563eb; }
+    .imu-body-force { stroke: #7a3e65; stroke-width: 4; }
+    .imu-body-spin { stroke: #1e293b; stroke-width: 1.8; }
     .imu-body-label { font-size: 21px; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
-    .imu-x-label { fill: #c45c55; }
-    .imu-y-label { fill: #438d69; }
-    .imu-z-label { fill: #3e7c9b; }
-    .imu-force-label { fill: #7565ae; }
-    .imu-world-label { fill: #788085; }
-    .imu-spin-label { fill: #182126; }
+    .imu-x-label { fill: #dc2626; }
+    .imu-y-label { fill: #059669; }
+    .imu-z-label { fill: #2563eb; }
+    .imu-force-label { fill: #7a3e65; }
+    .imu-world-label { fill: #64748b; }
+    .imu-spin-label { fill: #1e293b; }
     .imu-origin-label { font-size: 22px; }
-    .body-gravity { stroke: #788085; stroke-width: 2; }
-    .gravity-label { fill: #788085; font-size: 25px; }
-    .sensor-title { fill: #426b78; font-family: Inter, ui-sans-serif, sans-serif; font-weight: 700; letter-spacing: -.02em; font-size: 20px; }
+    .body-gravity { stroke: #64748b; stroke-width: 2; }
+    .gravity-label { fill: #64748b; font-size: 25px; }
+    .sensor-title { fill: #0f766e; font-family: -apple-system, BlinkMacSystemFont, Inter, sans-serif; font-weight: 700; letter-spacing: -.02em; font-size: 20px; }
     .sensor-equation { font-size: 28px; }
     .sensor-equation .sub { baseline-shift: -18%; font-size: 62%; }
-    .signal-path, .signal-trace { stroke: #426b78; stroke-width: 1.9; }
-    .sensor-node { fill: #fff; stroke: #426b78; stroke-width: 2.5; }
+    .signal-path, .signal-trace { stroke: #0f766e; stroke-width: 1.9; }
+    .sensor-node { fill: #fff; stroke: #0f766e; stroke-width: 2.5; }
     .signal-trace { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .sensor-note { fill: #788085; font-family: &quot;Latin Modern Roman&quot;, Georgia, serif; font-size: 18px; }
-    .camera-body path, .camera-body circle { fill: #fff; stroke: #182126; stroke-width: 2.5; }
-    .extrinsic-label { fill: #788085; font-size: 20px; }
+    .sensor-note { fill: #64748b; font-family: &quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, serif; font-size: 18px; }
+    .camera-body path, .camera-body circle { fill: #fff; stroke: #1e293b; stroke-width: 2.5; }
+    .extrinsic-label { fill: #64748b; font-size: 20px; }
     .camera-transform { stroke-width: 1.7; }
-    .camera-axis { stroke: #426b78; stroke-width: 2.5; }
+    .camera-axis { stroke: #0f766e; stroke-width: 2.5; }
     .camera-axis.secondary { stroke-width: 2; }
-    .axis-label { fill: #426b78; font-size: 21px; opacity: .82; }
-    .frustum { fill: none; stroke: #ccd1d3; stroke-width: 2; }
-    .frustum-field { fill: #f7fafb; }
-    .image-plane { fill: #f2f7f8; stroke: #91a8ae; stroke-width: 2.1; }
-    .plane-title { fill: #426b78; font: 600 16px/1 Inter, ui-sans-serif, sans-serif; text-anchor: end; }
-    .plane-rule { fill: none; stroke: #e2e5e6; stroke-width: 1; }
-    .measurement-ray { fill: none; stroke: #426b78; stroke-width: 3.2; }
-    .landmark-ray { fill: none; stroke: #182126; stroke-width: 2.5; stroke-dasharray: 10 10; }
-    .projection-leader { fill: none; stroke: #91a8ae; stroke-width: 1.4; }
-    .projection { fill: #fff; stroke: #426b78; stroke-width: 4; }
-    .pixel-axis { stroke: #182126; stroke-width: 2; }
+    .axis-label { fill: #0f766e; font-size: 21px; opacity: .82; }
+    .frustum { fill: none; stroke: #cbd5e1; stroke-width: 2; }
+    .frustum-field { fill: #f3f1ec; }
+    .image-plane { fill: #f3f1ec; stroke: #8fb8b3; stroke-width: 2.1; }
+    .plane-title { fill: #0f766e; font: 600 16px/1 -apple-system, BlinkMacSystemFont, Inter, sans-serif; text-anchor: end; }
+    .plane-rule { fill: none; stroke: #e2e0d8; stroke-width: 1; }
+    .measurement-ray { fill: none; stroke: #0f766e; stroke-width: 3.2; }
+    .landmark-ray { fill: none; stroke: #1e293b; stroke-width: 2.5; stroke-dasharray: 10 10; }
+    .projection-leader { fill: none; stroke: #8fb8b3; stroke-width: 1.4; }
+    .projection { fill: #fff; stroke: #0f766e; stroke-width: 4; }
+    .pixel-axis { stroke: #1e293b; stroke-width: 2; }
     .pixel-label { font-size: 23px; }
     .measurement-label, .landmark-label { font-size: 24px; paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; }
     .optical-label { font-size: 17px; }
     .world-layer, .vehicle-layer, .imu-layer, .camera-layer { transition: opacity 180ms ease; }
     .sensor-target { cursor: pointer; }
-    .sensor-target:focus-visible { outline: 2px solid #426b78; outline-offset: 4px; }
+    .sensor-target:focus-visible { outline: 2px solid #0f766e; outline-offset: 4px; }
     svg[data-focus=&quot;imu&quot;] .camera-layer, svg[data-focus=&quot;imu&quot;] .world-layer, svg[data-focus=&quot;camera&quot;] .imu-layer { opacity: .14; }
     @media (prefers-reduced-motion: reduce) { .world-layer, .vehicle-layer, .imu-layer, .camera-layer { transition: none; } }
   </style>
@@ -118,7 +118,7 @@
        preserveAspectRatio="xMidYMid">
       <path
          d="M0,0 L8,4 L0,8 Z"
-         fill="#182126"
+         fill="#1e293b"
          id="path1" />
     </marker>
     <marker
@@ -131,7 +131,7 @@
        markerUnits="strokeWidth">
       <path
          d="M0,0 L8,4 L0,8 Z"
-         fill="#426b78"
+         fill="#0f766e"
          id="path2" />
     </marker>
     <marker
@@ -144,7 +144,7 @@
        markerUnits="strokeWidth">
       <path
          d="M0,0 L8,4 L0,8 Z"
-         fill="#788085"
+         fill="#64748b"
          id="path3" />
     </marker>
     <marker
@@ -157,7 +157,7 @@
        orient="auto">
       <path
          d="M0 0 L15 7.5 L0 15 Z"
-         fill="#c45c55"
+         fill="#dc2626"
          id="path4" />
     </marker>
     <marker
@@ -170,7 +170,7 @@
        orient="auto">
       <path
          d="M0 0 L15 7.5 L0 15 Z"
-         fill="#438d69"
+         fill="#059669"
          id="path5" />
     </marker>
     <marker
@@ -183,7 +183,7 @@
        orient="auto">
       <path
          d="M0 0 L15 7.5 L0 15 Z"
-         fill="#3e7c9b"
+         fill="#2563eb"
          id="path6" />
     </marker>
     <marker
@@ -196,7 +196,7 @@
        orient="auto">
       <path
          d="M0 0 L17 8.5 L0 17 Z"
-         fill="#7565ae"
+         fill="#7a3e65"
          id="path7" />
     </marker>
     <marker
@@ -209,7 +209,7 @@
        orient="auto">
       <path
          d="M0 0 L13 6.5 L0 13 Z"
-         fill="#182126"
+         fill="#1e293b"
          id="path8" />
     </marker>
     <marker
@@ -224,7 +224,7 @@
          cx="3"
          cy="3"
          r="2.4"
-         fill="#788085"
+         fill="#64748b"
          id="circle8" />
     </marker>
     <clipPath
@@ -517,7 +517,7 @@
        x="1281.5338"
        y="125.90944"
        id="text38"
-       style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:16px;line-height:1;font-family:Inter, ui-sans-serif, sans-serif"><tspan
+       style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:16px;line-height:1;font-family:-apple-system, BlinkMacSystemFont, Inter, sans-serif"><tspan
          style="font-size:29.3333px"
          id="tspan50">Image plane</tspan></text>
     <path

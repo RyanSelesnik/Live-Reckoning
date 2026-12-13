@@ -11,6 +11,8 @@
   const neesValue = document.querySelector("#validation-nees-value");
   const buttons = [...document.querySelectorAll("[data-validation-case]")];
   let selectedIndex = 4;
+  // Phones get narrower drawings, so labels are not scaled down to nothing.
+  const PHONE = window.innerWidth <= 780;
 
   const element = (name, attrs = {}, text = "") => {
     const node = document.createElementNS(NS, name);
@@ -32,7 +34,8 @@
     clear(mseSvg);
     const current = data.cases[selectedIndex];
     const baseline = data.cases[0];
-    const W=760,H=300,m={l:55,r:86,t:24,b:40};
+    const W=PHONE?360:760,H=300,m={l:48,r:PHONE?96:104,t:24,b:40};
+    mseSvg.setAttribute("viewBox",`0 0 ${W} ${H}`);
     const sx=(t)=>m.l+t/data.horizon*(W-m.l-m.r);
     const lo=Math.log10(.0015),hi=Math.log10(1.2);
     const sy=(v)=>H-m.b-(Math.log10(v)-lo)/(hi-lo)*(H-m.t-m.b);
@@ -67,7 +70,8 @@
     clear(neesSvg);
     const current = data.cases[selectedIndex];
     const baseline = data.cases[0];
-    const W=430,H=300,m={l:42,r:68,t:24,b:40};
+    const W=PHONE?360:430,H=300,m={l:42,r:68,t:24,b:40};
+    neesSvg.setAttribute("viewBox",`0 0 ${W} ${H}`);
     const sx=(t)=>m.l+t/data.horizon*(W-m.l-m.r);
     const sy=(v)=>H-m.b-(v-1.2)/(8.5-1.2)*(H-m.t-m.b);
     [2,4,6,8].forEach((value) => {
@@ -75,7 +79,7 @@
       neesSvg.append(element("text", { x:m.l-8,y:sy(value)+4,class:"validation-tick","text-anchor":"end" }, `${value}`));
     });
     timeAxis(neesSvg,W,H,m,sx);
-    neesSvg.append(element("text", { x:7,y:14,class:"validation-axis" }, "horizontal NEES"));
+    neesSvg.append(element("text", { x:7,y:14,class:"validation-axis" }, "NEES"));
     neesSvg.append(element("text", { x:W-m.r+8,y:sy(2)+13,class:"validation-expected-label","text-anchor":"start" }, "ideal (2)"));
     if (selectedIndex !== 0) {
       const basePts = data.times.map((t,i)=>[sx(t),sy(baseline.meanAnees[i])]);
