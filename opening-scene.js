@@ -51,7 +51,7 @@
     });
     const near = clamp((10 - rig.dist) / 7), far = 1 - near * 0.75;
     view.grid({ x: [0, 36, 4], y: [-8, 8, 4] });
-    view.cloud(experiment.landmarks, `rgba(100, 116, 139, ${0.36 * far})`, 1.7);
+    view.cloud(experiment.landmarks, `rgba(118, 123, 126, ${0.36 * far})`, 1.7);
     drawRun(view, RUN, now, 1, compare);
     if (compare > 0.02) drawRun(view, "straight", other, compare, compare);
 
@@ -80,10 +80,10 @@
       view.line([along(0), along(6)], { color: C.amber, width: 1.8 });
       view.dot(along(0.42), 4.5, C.amber, "#FFFFFF");
       ctx.restore();
-      text(along(0.42), "one pixel", { color: "#B45309", alpha: camera, dx: -8, dy: -22, align: "right", leader: true });
+      text(along(0.42), "one pixel", { color: "#86683A", alpha: camera, dx: -8, dy: -22, align: "right", leader: true });
       [0.62, 0.86].forEach((d, i) => {
         ctx.save(); ctx.globalAlpha = camera; view.dot(along(d), 6, "#FAF9F6", C.amber); ctx.restore();
-        if (!phone || !i) text(along(d), i ? "or here?" : "here?", { color: "#B45309", alpha: camera, dx: 8, dy: 18 });
+        if (!phone || !i) text(along(d), i ? "or here?" : "here?", { color: "#86683A", alpha: camera, dx: 8, dy: 18 });
       });
     }
     // IMU: the specific force computed from the recorded motion at this instant.

@@ -57,7 +57,7 @@
       view.line([[x, -8, 0], [x, -8, 4]], { color: C.post, width: 1, dash: [2, 3] });
       view.label([x, -8, 0], `${x} m`, { dy: 13 });
     });
-    view.cloud(experiment.landmarks, "rgba(100, 116, 139, 0.3)");
+    view.cloud(experiment.landmarks, "rgba(118, 123, 126, 0.3)");
 
     const full = truthPaths[key];
     view.line(full.map(p => [p[0], p[1], 0]), { color: S.rgba(C.ink, 0.12), width: 1.3 });

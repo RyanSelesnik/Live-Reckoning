@@ -43,11 +43,16 @@
     })];
   }));
 
-  const CAP = 3.2, THICK = 0.07;
+  const CAP = 3.2, THICK = 0.1; // length is to scale; the true width is under a centimetre, so it is drawn thicker
+  // Fixed standard-normal draws: places the landmark could still be. They collapse with the estimate.
+  const draws = Array.from({ length: 90 }, (_, i) => {
+    const u = (i + 0.5) / 90, v = (i * 0.618034) % 1, r = Math.sqrt(-2 * Math.log(1 - u * 0.97)); return [r * Math.cos(2 * Math.PI * v), r * Math.sin(2 * Math.PI * v)];
+  });
   const track = {
     one: key([[0.18, 1], [0.24, 0]]),
-    straight: key([[0.22, 0], [0.48, 1]]), weave: key([[0.54, 0], [0.8, 1]]),
-    showStraight: key([[0, 1], [0.48, 1], [0.55, 0.22], [0.82, 0.22], [0.9, 1]]),
+    straight: key([[0.2, 0], [0.36, 1]]), weave: key([[0.54, 0], [0.7, 1]]),
+    near: key([[0.35, 0], [0.43, 1], [0.49, 1], [0.55, 0], [0.69, 0], [0.78, 1]]),
+    showStraight: key([[0, 1], [0.48, 1], [0.54, 0]]),
     showWeave: key([[0.49, 0], [0.55, 1]]),
     azim: key([[0, -78], [0.5, -84], [0.9, -100]]), elev: key([[0, 30], [0.5, 44], [0.85, 56]]),
     dist: key([[0, 14], [0.24, 13], [0.5, 12.5], [0.9, 13]])
@@ -74,21 +79,38 @@
     const colour = run === "straight" ? C.alert : C.teal, v = a.v;
     const level = Math.hypot(v[0], v[1]), side = [-v[1] / level, v[0] / level, 0];
     const up = [v[1] * side[2] - v[2] * side[1], v[2] * side[0] - v[0] * side[2], v[0] * side[1] - v[1] * side[0]];
-    K.faded(ctx, alpha, () => {
-      view.ellipsoid(LANDMARK, [long, THICK, THICK], [v[0], side[0], up[0], v[1], side[1], up[1], v[2], side[2], up[2]], colour);
-      view.line([-1, 1].map((s) => LANDMARK.map((x, i) => x + s * long * v[i])), { color: colour, width: 3 });
-      drawModel(now.truth, 1.5, 0, { amount: 0 }, spin);
-    });
+    K.faded(ctx, alpha, () => drawModel(now.truth, 1.5, 0, { amount: 0 }, spin));
+    cloud(stage, { v, side, sigma: long, colour, alpha, label: sigma < CAP ? sigma : null });
     text(now.truth.p, name, { alpha, dy: run === "straight" ? -30 : 42, align: "center", weight: 600 });
     return { sigma, colour };
+  }
+
+  // Solid 1σ body, soft 2σ halo, the remaining candidate positions, and a dimension line.
+  function cloud(stage, { v, side, sigma, colour, alpha, label, ghost = false, lift = 1 }) {
+    const { view, ctx, text } = stage;
+    const at = (a, b) => LANDMARK.map((x, i) => x + v[i] * a + side[i] * b), thick = Math.min(THICK, Math.max(0.05, sigma * 0.6));
+    const ring = (k) => Array.from({ length: 56 }, (_, i) => at(k * sigma * Math.cos(i / 28 * Math.PI), k * thick * Math.sin(i / 28 * Math.PI)));
+    K.faded(ctx, alpha, () => {
+      if (!ghost) {
+        view.fill(ring(2), S.rgba(colour, 0.12)); view.fill(ring(1.5), S.rgba(colour, 0.14)); view.fill(ring(1), S.rgba(colour, 0.42));
+        draws.forEach(([a, b]) => view.dot(at(a * sigma, b * thick), 1.8, S.rgba(colour, 0.75)));
+      }
+      view.line(ring(1), { color: colour, width: ghost ? 1.6 : 2.6, dash: ghost ? [5, 4] : undefined, close: true });
+      if (label) {
+        const y = -lift * 0.38, ends = [at(-sigma, y), at(sigma, y)];
+        view.line(ends, { color: colour, width: 1.6 }); ends.forEach((_, i) => view.line([at(i ? sigma : -sigma, y - 0.06), at(i ? sigma : -sigma, y + 0.06)], { color: colour, width: 1.6 }));
+      }
+    });
+    if (label) text(at(0, -lift * 0.38), `±${label.toFixed(2)} m`, { color: colour, alpha, weight: 700, align: "center", dy: lift < 0 ? -12 : 22 });
   }
 
   K.createStage(story, (stage, p, clock) => {
     const { view, ctx, text } = stage, spin = K.spinAt(clock), one = track.one(p);
     const size = stage.isPhone() ? 1.45 : 1;
-    stage.camera({ azim: track.azim(p), elev: track.elev(p), dist: track.dist(p) * size, target: [13.9, 0.9, 3.4], clock });
+    const near = track.near(p);
+    stage.camera({ azim: lerp(track.azim(p), -84, near), elev: lerp(track.elev(p), 58, near), dist: lerp(track.dist(p) * size, 2.7, near), target: [13.9, 0.9, 3.4].map((v, i) => lerp(v, LANDMARK[i], near)), clock });
     view.grid({ x: [4, 28, 2], y: [-6, 8, 2] });
-    view.cloud(experiment.landmarks, "rgba(100, 116, 139, 0.22)");
+    view.cloud(experiment.landmarks, "rgba(118, 123, 126, 0.22)");
 
     const straight = drawRun(stage, "straight", track.straight(p), track.showStraight(p) * (1 - one), spin, "straight");
     const weave = drawRun(stage, "weave_3d", track.weave(p), track.showWeave(p), spin, "weaving");
@@ -101,11 +123,12 @@
         [0.5, 0.75, 1, 1.25].forEach((s) => view.dot(along(s), 6, "#FAF9F6", C.amber));
         stage.drawModel(now.truth, 1.5, 0, { amount: 0 }, spin);
       });
-      [0.5, 0.75, 1, 1.25].forEach((s) => text(along(s), "here?", { color: "#B45309", alpha: one, dy: 24, align: "center" }));
+      [0.5, 0.75, 1, 1.25].forEach((s) => text(along(s), "here?", { color: "#86683A", alpha: one, dy: 24, align: "center" }));
     }
     K.faded(ctx, 1 - one, () => view.dot(LANDMARK, 5, C.amber, "#FFFFFF"));
-    text(LANDMARK, "landmark", { color: "#B45309", alpha: 1 - one, dx: 10, dy: -12, weight: 600 });
-    const latest = p < 0.52 ? straight : weave, fade = clamp((p < 0.52 ? track.straight(p) : track.weave(p)) * 12 - 0.6) * clamp((0.84 - p) / 0.04);
-    if (latest && latest.sigma < CAP) text(LANDMARK, `distance ±${latest.sigma.toFixed(2)} m`, { color: latest.colour, alpha: fade, dx: 10, dy: 26, weight: 600 });
+    text(LANDMARK, "landmark", { color: "#86683A", alpha: (1 - one) * (1 - near), dx: 10, dy: -12, weight: 600 });
+    // What the straight run was left with, kept as an outline for comparison.
+    const kept = clamp((p - 0.53) / 0.03);
+    if (kept > 0.02) { const v = history.straight[count - 1].v, l = Math.hypot(v[0], v[1]); cloud(stage, { v, side: [-v[1] / l, v[0] / l, 0], sigma: history.straight[count - 1].sigma, colour: C.alert, alpha: kept * (0.35 + 0.65 * near), label: near > 0.5 ? history.straight[count - 1].sigma : null, ghost: true, lift: -1 }); }
   });
 })();

@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const root = document.querySelector("#riccati-story");
+  const root = document.querySelector("#riccati-sandbox");
   if (!root) return;
 
   const NS = "http://www.w3.org/2000/svg";
@@ -26,7 +26,7 @@
   const lambdaMotion = 0.018;
 
   let ys = [0, 0, 0, 0, 0, 0, 0];
-  let stage = "observe"; // "predict" | "observe" | "differentiate" | "optimise"
+  let stage = "differentiate"; // "predict" | "observe" | "differentiate" | "optimise"
   let hoveredKnot = null; // 1..5 or null
   let activeDrag = null; // { type: "knot", k } | { type: "landmark" } | null
   let hoveredTerm = null; // "predict" | "innovation" | "update" | "cost" | "grad" | "pose" | null
@@ -127,10 +127,10 @@
       m.append(el("path", { d: "M0 0.5 L7.5 4 L0 7.5 Z", fill: color }));
       defs.append(m);
     };
-    addMarker("dag-arr-blue", "#0f766e");
-    addMarker("dag-arr-ochre", "#b85d19");
-    addMarker("dag-arr-muted", "#94a3b8");
-    addMarker("dag-arr-grad", "#7a3e65");
+    addMarker("dag-arr-blue", "#4A6D6C");
+    addMarker("dag-arr-ochre", "#9C6148");
+    addMarker("dag-arr-muted", "#9A9E9F");
+    addMarker("dag-arr-grad", "#75596C");
     dagSvg.append(defs);
 
     // P0 start pill on the far left
@@ -352,7 +352,7 @@
       id: "traj-arr-grad", viewBox: "0 0 8 8", refX: 6.5, refY: 4,
       markerWidth: 6.5, markerHeight: 6.5, orient: "auto"
     });
-    mGrad.append(el("path", { d: "M0 0.5 L7.5 4 L0 7.5 Z", fill: "#7a3e65" }));
+    mGrad.append(el("path", { d: "M0 0.5 L7.5 4 L0 7.5 Z", fill: "#75596C" }));
     defs.append(mGrad);
     trajSvg.append(defs);
 
@@ -672,22 +672,4 @@
   }
 
   render();
-
-  // Scroll drives the stages and the optimiser. Dragging edits the sketch until the next scroll.
-  const STEPS = 18, schedule = [[0, 0, 0, 0, 0, 0, 0]];
-  for (let n = 0; n < STEPS; n += 1) {
-    const last = schedule[n], g = computeGradient(last);
-    schedule.push(last.map((y, k) => k >= 1 && k <= 5 ? clamp(y - 1.15 * g[k], -2.1, 2.1) : y));
-  }
-  let shown = null;
-  window.StoryKit?.onScroll(root.querySelector(".scroll-scene"), (p) => {
-    const next = p < 0.215 ? "predict" : p < 0.445 ? "observe" : p < 0.635 ? "differentiate" : "optimise";
-    const at = clamp((p - 0.66) / 0.26, 0, 1) * STEPS, state = `${next}|${at.toFixed(2)}`;
-    if (state === shown || activeDrag) return;
-    shown = state; stage = next; iteration = Math.round(at);
-    const n = Math.min(STEPS - 1, Math.floor(at));
-    ys = schedule[n].map((y, k) => y + (schedule[n + 1][k] - y) * (at - n));
-    Object.assign(landmark, defaultLandmark);
-    render();
-  }, () => { const r = root.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
 })();

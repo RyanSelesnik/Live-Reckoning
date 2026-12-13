@@ -72,7 +72,7 @@
   const barrel = ([x, y, z], r, l, colour, n = 14) =>
     extrude(Array.from({ length: n }, (_, i) => [x, y + r * Math.cos(i / n * 2 * Math.PI), z + r * Math.sin(i / n * 2 * Math.PI)]), [l, 0, 0], colour);
 
-  const PAPER = "#ECE6D9", SHADE = "#CFC8B8", METAL = "#7C8797", DARK = "#39465A";
+  const PAPER = "#ECE6D9", SHADE = "#CFC8B8", METAL = "#8B9092", DARK = "#4B5258";
   const REACH = 0.21, corners = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([x, y]) => [x * REACH, y * REACH, 0]);
   const arm = (c) => box([c[0] * 0.58, c[1] * 0.58, 0], [0.25, 0.026, 0.016], PAPER, Math.atan2(c[1], c[0]));
   // Parts are painted bottom to top; `away` is the exploded offset, `name` sits at `at`.
@@ -81,8 +81,8 @@
     { id: "frame", away: [0, 0, 0], at: [-REACH, -REACH, 0], name: "frame", side: -1, solids: [...corners.map(arm), disc([0, 0, -0.01], 0.095, 0.014, PAPER, 8, Math.PI / 8)] },
     { id: "motors", away: [0, 0, 0.08], spread: 0.35, solids: corners.map((c) => ({ ...disc([c[0], c[1], 0.01], 0.021, 0.034, METAL, 12), corner: c })) },
     { id: "camera", away: [0.24, 0, 0.02], at: [0.12, 0, 0.04], name: "camera", side: 1, solids: [box([0.105, 0, 0.018], [0.03, 0.05, 0.042], C.teal), barrel([0.12, 0, 0.018], 0.015, 0.022, DARK)] },
-    { id: "imu", away: [0, 0, 0.17], at: [0, -0.025, 0.02], name: "IMU", side: 1, solids: [box([0, 0, 0.018], [0.052, 0.052, 0.016], C.plum), box([0, 0, 0.028], [0.022, 0.022, 0.005], "#E9D8E3")] },
-    { id: "computer", away: [0, 0, 0.33], at: [0, -0.05, 0.05], name: "computer: runs the estimator", side: 1, solids: [box([0, 0, 0.042], [0.115, 0.085, 0.007], "#B9CBBE"), box([0.01, 0, 0.05], [0.034, 0.034, 0.008], DARK), box([-0.036, 0.018, 0.048], [0.018, 0.026, 0.006], METAL)] },
+    { id: "imu", away: [0, 0, 0.17], at: [0, -0.025, 0.02], name: "IMU", side: 1, solids: [box([0, 0, 0.018], [0.052, 0.052, 0.016], C.plum), box([0, 0, 0.028], [0.022, 0.022, 0.005], "#E2D9DE")] },
+    { id: "computer", away: [0, 0, 0.33], at: [0, -0.05, 0.05], name: "computer: runs the estimator", side: 1, solids: [box([0, 0, 0.042], [0.115, 0.085, 0.007], "#C3CCC3"), box([0.01, 0, 0.05], [0.034, 0.034, 0.008], DARK), box([-0.036, 0.018, 0.048], [0.018, 0.026, 0.006], METAL)] },
     { id: "cover", away: [0, 0, 0.5], at: [-0.06, 0.06, 0.07], name: "top plate", side: -1, solids: [disc([0, 0, 0.064], 0.085, 0.008, PAPER, 8, Math.PI / 8)] },
     { id: "props", away: [0, 0, 0.17], spread: 0.35, at: [REACH * 1.35, -REACH * 1.35 - 0.07, 0.05], name: "rotors", side: 1, solids: [] }
   ];

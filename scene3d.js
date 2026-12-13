@@ -6,8 +6,8 @@
   const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif';
   const MONO = '"SF Mono", ui-monospace, Menlo, Consolas, monospace';
   const C = {
-    ink: "#1E293B", soft: "#475569", faint: "#94A3B8", grid: "#E4E1D8", post: "#CBD5E1",
-    teal: "#0F766E", alert: "#B85D19", plum: "#7A3E65", blue: "#1D4E89", amber: "#D97706"
+    ink: "#2C3136", soft: "#5F656A", faint: "#9A9E9F", grid: "#E8E5DD", post: "#CFCDC6",
+    teal: "#4A6D6C", alert: "#9C6148", plum: "#75596C", blue: "#4D627C", amber: "#B08D57"
   };
   const rgba = (hex, a) => `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(", ")}, ${a})`;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -250,7 +250,7 @@
       if (pierce) view.dot(pierce, 3.6, color, "#FFFFFF");
       const s = view.dot(to, 5, color, "#FFFFFF");
       if (s) { ctx.strokeStyle = rgba(color, 0.45); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 9, 0, Math.PI * 2); ctx.stroke(); }
-      if (label) view.pill(to, label, "#B45309");
+      if (label) view.pill(to, label, "#86683A");
     };
     view.gizmo = () => {
       const x = 32, y = view.h - 32, L = 17;

@@ -61,11 +61,11 @@
     const k = Math.min(W / S.CAM.w, H / S.CAM.h), x0 = (W - S.CAM.w * k) / 2, y0 = (H - S.CAM.h * k) / 2;
     const at = (u, v) => [x0 + u * k, y0 + v * k];
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#151A26"; ctx.fillRect(x0, y0, S.CAM.w * k, S.CAM.h * k);
+    ctx.fillStyle = "#2D3236"; ctx.fillRect(x0, y0, S.CAM.w * k, S.CAM.h * k);
     ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, S.CAM.w * k, S.CAM.h * k); ctx.clip();
 
     const [cx, cy] = at(S.CAM.cx, S.CAM.cy);
-    ctx.strokeStyle = "rgba(148, 163, 184, .45)"; ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(154, 158, 159, .45)"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(cx - 7, cy); ctx.lineTo(cx + 7, cy); ctx.moveTo(cx, cy - 7); ctx.lineTo(cx, cy + 7); ctx.stroke();
 
     const tracks = new Map(), features = item.motion.features;
@@ -78,7 +78,7 @@
     item.imageTarget.picks = [];
     tracks.forEach((track, id) => {
       const last = track[track.length - 1], current = last[2] === now.n;
-      const colour = id === active ? "#FBBF24" : "#CBD5E1";
+      const colour = id === active ? "#D2B27A" : "#CFCDC6";
       ctx.strokeStyle = colour; ctx.globalAlpha = current ? 0.85 : 0.22; ctx.lineWidth = id === active ? 2.4 : 1.4;
       ctx.beginPath();
       track.forEach((p, i) => i && p[2] === track[i - 1][2] + 1 ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
@@ -86,7 +86,7 @@
       if (!current) return;
       ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(last[0], last[1], id === active ? 5.5 : 3.6, 0, Math.PI * 2); ctx.fill();
       if (id === active) {
-        ctx.strokeStyle = "rgba(251, 191, 36, .5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(last[0], last[1], 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(210, 178, 122, .5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(last[0], last[1], 10, 0, Math.PI * 2); ctx.stroke();
         const right = last[0] > W - 110;
         ctx.font = `11px ${S.MONO}`; ctx.textAlign = right ? "right" : "left";
         ctx.fillText(`${F.depthOf(now.truth, dataset.landmarks[id]).toFixed(1)} m away`, last[0] + (right ? -15 : 15), Math.max(14, last[1] - 8));

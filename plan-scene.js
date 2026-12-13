@@ -82,7 +82,7 @@
       if (old > 0.02) view.line(ring([10, 0, ALTITUDE], spread(cheapest, 5)), { color: S.rgba(C.soft, 0.8 * old), width: 1.4, dash: [4, 4], close: true });
       const pose = drawFlight(stage, plan, t, landmark, K.spinAt(clock)), radius = spread(plan, t), now = ring(pose.p, radius);
       view.fill(now, S.rgba(C.teal, 0.14)); view.line(now, { color: C.teal, width: 1.8, close: true });
-      text(landmark, "landmark", { color: "#B45309", dx: 8, dy: -12, weight: 600 });
+      text(landmark, "landmark", { color: "#86683A", dx: 8, dy: -12, weight: 600 });
       text([pose.p[0], pose.p[1] - Math.max(0.42, radius), ALTITUDE], `${radius.toFixed(2)} m uncertainty`, { color: C.teal, dy: 20, align: "center", weight: 600 });
       if (old > 0.02) text([10, spread(cheapest, 5), ALTITUDE], `cheapest path: ${spread(cheapest, 5).toFixed(2)} m`, { color: C.soft, alpha: old, dy: -10, align: "center" });
       if (out.epsilon) out.epsilon.textContent = `ε = ${(planAt("centre", budget).epsilon ?? 0).toFixed(2)}`;
@@ -120,7 +120,7 @@
       const rest = [small, large].every((v) => v < 0.02 || v > 0.98) ? 1 : 0.25;
       text([pose.p[0], pose.p[1] + Math.max(0.42, actual, predicted), ALTITUDE], `predicted ${predicted.toFixed(2)} m`, { color: C.teal, alpha: rest, dy: -12, align: "center", weight: 600 });
       text([pose.p[0], pose.p[1] - Math.max(0.42, actual, predicted), ALTITUDE], `200 trials ${actual.toFixed(2)} m`, { color: C.alert, alpha: rest, dy: 22, align: "center", weight: 600 });
-      text(landmark, "landmark", { color: "#B45309", dx: 8, dy: -12, weight: 600 });
+      text(landmark, "landmark", { color: "#86683A", dx: 8, dy: -12, weight: 600 });
     });
   }
 })();

@@ -6,9 +6,9 @@
   if (!data || !allowanceSlider) return;
 
   const NS = "http://www.w3.org/2000/svg";
-  const ink = "#1e293b", blue = "#0f766e", ochre = "#b85d19", muted = "#64748b";
+  const ink = "#2C3136", blue = "#4A6D6C", ochre = "#9C6148", muted = "#767B7E";
   const colours = { centre: blue, image_left: ochre };
-  const sensorColours = { centre: "#2DB5A3", image_left: "#E58A55" };
+  const sensorColours = { centre: "#93B3AC", image_left: "#C99A80" };
   const $ = (selector) => document.querySelector(selector);
   const S = window.Scene3D;
   if (!S) return;
@@ -189,7 +189,7 @@
       const apex = scene.frustum(pose, depth, colour);
       scene.sightline(apex, landmark, S.bodyToWorld(pose, S.pixelToBody(pixel[1], pixel[2], depth)), "", S.colours.amber);
       scene.quadrotor(pose, 0.26);
-      scene.label(landmark, keys.length > 1 ? geometry.label : "landmark", { color: "#B45309", dy: -16, halo: true });
+      scene.label(landmark, keys.length > 1 ? geometry.label : "landmark", { color: "#86683A", dy: -16, halo: true });
       rings.push({ plan, pose, label: keys.length > 1 ? geometry.label : "this plan", colour });
     });
 
