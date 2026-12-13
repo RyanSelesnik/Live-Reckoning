@@ -14,9 +14,6 @@
   const slider = document.querySelector("#feature-time");
   const clock = document.querySelector("#feature-clock");
   const play = document.querySelector("#feature-play");
-  const heroSlider = document.querySelector("#hero-feature-time");
-  const heroClock = document.querySelector("#hero-feature-clock");
-  const heroPlay = document.querySelector("#hero-feature-play");
   let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let previous = performance.now();
 
@@ -24,10 +21,6 @@
     playing = value;
     play.textContent = value ? "Pause" : "Play";
     play.setAttribute("aria-label", `${value ? "Pause" : "Play"} feature playback`);
-    if (heroPlay) {
-      heroPlay.textContent = value ? "Pause" : "Play";
-      heroPlay.setAttribute("aria-label", `${value ? "Pause" : "Play"} 3D playback`);
-    }
   }
 
   function context(canvas) {
@@ -105,8 +98,6 @@
 
   function draw() {
     clock.value = `${Number(slider.value).toFixed(1)} s`;
-    if (heroSlider) heroSlider.value = slider.value;
-    if (heroClock) heroClock.value = clock.value;
   }
 
   // Images repaint only when on screen and the time or selection changed.
@@ -131,13 +122,7 @@
   }
 
   play.addEventListener("click", () => setPlaying(!playing));
-  heroPlay?.addEventListener("click", () => setPlaying(!playing));
   slider.addEventListener("input", () => { setPlaying(false); draw(); });
-  heroSlider?.addEventListener("input", () => {
-    slider.value = heroSlider.value;
-    setPlaying(false);
-    draw();
-  });
   setPlaying(playing);
   build(); draw(); requestAnimationFrame(animate);
 })();

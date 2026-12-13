@@ -13,26 +13,27 @@
     <title>Live Reckoning: Moving to Observe, Observing to be Sure</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css" integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX" crossorigin="anonymous">
-    <link rel="stylesheet" href="styles.css?v=20261213-sketchbook-17">
+    <link rel="stylesheet" href="styles.css?v=20261213-sketchbook-21">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.js" integrity="sha384-+7Keh381hSkXmXqnjC0JBM/kzsN6TFj+wMKychSLjTvJ8/0ElMde2uKl8i6p6Buj" crossorigin="anonymous"></script>
     <script defer src="math.js?v=20260914-katex-all-math"></script>
     <script src="motion-data.js" defer></script>
     <script src="chase-data.js" defer></script>
     <script src="optimization-data.js?v=20260913-formulation-2" defer></script>
     <script src="monte-carlo-data.js?v=20260913-formulation-2" defer></script>
-    <script src="scene3d.js?v=20261213-sketchbook-17" defer></script>
-    <script src="flight-scene.js?v=20261213-sketchbook-17" defer></script>
-    <script src="diagram.js?v=20261213-sketchbook-17" defer></script>
-    <script src="parallax-demo.js?v=20261130-auto" defer></script>
-    <script src="feature-correspondence.js?v=20261213-sketchbook-17" defer></script>
-    <script src="chase-view.js?v=20261213-sketchbook-17" defer></script>
-    <script src="chase-sparkline.js?v=20261213-sketchbook-17" defer></script>
-    <script src="riccati-explorer.js?v=20261213-sketchbook-17" defer></script>
-    <script src="optimization-view.js?v=20261213-sketchbook-17" defer></script>
-    <script src="monte-carlo-view.js?v=20261213-sketchbook-17" defer></script>
-    <script src="reading-timeline.js?v=20261213-sketchbook-17" defer></script>
+    <script src="scene3d.js?v=20261213-sketchbook-21" defer></script>
+    <script src="flight-scene.js?v=20261213-sketchbook-21" defer></script>
+    <script src="story-kit.js?v=20261213-sketchbook-21" defer></script>
+    <script src="opening-scene.js?v=20261213-sketchbook-21" defer></script>
+    <script src="parallax-scene.js?v=20261213-sketchbook-21" defer></script>
+    <script src="plan-scene.js?v=20261213-sketchbook-21" defer></script>
+    <script src="diagram.js?v=20261213-sketchbook-21" defer></script>
+    <script src="feature-correspondence.js?v=20261213-sketchbook-21" defer></script>
+    <script src="riccati-explorer.js?v=20261213-sketchbook-21" defer></script>
+    <script src="optimization-view.js?v=20261213-sketchbook-21" defer></script>
+    <script src="monte-carlo-view.js?v=20261213-sketchbook-21" defer></script>
+    <script src="reading-timeline.js?v=20261213-sketchbook-21" defer></script>
   </head>
-  <body>
+  <body class="in-opening">
     <header class="site-header" id="reading-timeline">
       <div class="site-header-inner">
         <a class="author" href="#top" aria-label="Return to the top">Live Reckoning</a>
@@ -50,140 +51,83 @@
     </header>
 
     <main id="top">
-      <!-- ACT 0: HERO HOOK -->
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <div class="hero-title-group">
-            <h1 id="hero-title">Live Reckoning</h1>
-            <p class="hero-subtitle">Moving to Observe, Observing to be Sure</p>
-            <p class="hero-deck">In simulation, how a quadrotor moves decides how well it knows where it is. Weaving sideways gives a single camera the parallax it needs, and a planner can choose such paths on purpose within a motion budget.</p>
+      <!-- Opening: world, quadrotor, sensors, comparison -->
+      <section class="scroll-scene" id="opening" aria-label="Introduction" style="--screens: 5">
+        <div class="scroll-stage">
+          <div class="scroll-canvas"><canvas aria-label="3D scene: a simulated quadrotor flying through a landmark map, its sensors, and two runs compared"></canvas></div>
+          <div class="scroll-captions">
+            <div data-from="0" data-to="0.13"><div>
+              <h1>Live Reckoning</h1>
+              <p class="subtitle">Moving to Observe, Observing to be Sure</p>
+              <p class="result"><strong>72.8% lower mean position error</strong> when a simulated quadrotor oscillates sideways instead of flying straight.</p>
+              <p class="small">0.6712 m → 0.1826 m, 20 paired OpenVINS runs. The filter is also more certain: ~51% lower mean covariance.</p>
+              <p class="small"><a href="https://github.com/RyanSelesnik">Ryan Selesnik</a> · MSc Control and Optimisation, Imperial College London, 2026 · Supervised by Dr David Boyle</p>
+              <p class="small"><a href="https://github.com/RyanSelesnik/Live-Reckoning-Code">Research code</a> · <a href="https://github.com/RyanSelesnik/Live-Reckoning">Page source</a> · <a href="#citation">BibTeX</a></p>
+            </div></div>
+            <div data-from="0.17" data-to="0.33"><div>
+              <h2>Where am I?</h2>
+              <p>This quadrotor has no GPS. It has to work out its position from what it carries.</p>
+            </div></div>
+            <div data-from="0.35" data-to="0.475"><div>
+              <h2>Two sensors do the work</h2>
+              <p>One IMU and one camera. Each is missing something the other can supply.</p>
+              <p class="small">Illustrative model, not flight hardware.</p>
+            </div></div>
+            <div data-from="0.49" data-to="0.6"><div>
+              <h2>The IMU feels force, not position</h2>
+              <p>Position comes from adding these readings up twice, so small errors grow into drift.</p>
+              <p class="small">Purple: the force at this moment of the recorded run, without sensor noise.</p>
+            </div></div>
+            <div data-from="0.615" data-to="0.745"><div>
+              <h2>The camera sees direction, not distance</h2>
+              <p>One pixel fixes a ray. The landmark could sit anywhere along it, until the quadrotor moves sideways and looks again.</p>
+            </div></div>
+            <div data-from="0.77" data-to="1"><div>
+              <h2>So the path matters</h2>
+              <p>Same estimator, same world, same seed. Only the motion differs.</p>
+              <div class="meter" data-meter="straight">straight <span><i></i></span><b></b></div>
+              <div class="meter" data-meter="weave">weaving <span><i></i></span><b></b></div>
+              <p class="small">Position error now, in one recorded pair. Orange is each run's own estimate.</p>
+            </div></div>
           </div>
-          <div class="hero-meta">
-            <p class="hero-byline"><a href="https://github.com/RyanSelesnik">Ryan Selesnik</a> · MSc Control and Optimisation · Imperial College London · 2026 · Supervised by Dr David Boyle</p>
-            <div class="hero-links" aria-label="Project resources">
-              <a href="https://github.com/RyanSelesnik/Live-Reckoning-Code">Research code</a>
-              <a href="https://github.com/RyanSelesnik/Live-Reckoning">Page source</a>
-              <a href="#citation">BibTeX</a>
-            </div>
-          </div>
+          <a class="scroll-skip" href="#viewpoint">Skip intro ↓</a>
         </div>
-
-        <aside class="headline-result" aria-label="Headline experimental result">
-          <p><strong>72.8% lower mean position error</strong> when the simulated quadrotor oscillates sideways instead of flying straight (0.6712 m → 0.1826 m, 20 paired OpenVINS runs).</p>
-          <dl>
-            <div><dt>The filter is also more certain</dt><dd>~51% lower mean covariance</dd></div>
-            <div><dt>A planner can seek this out</dt><dd>up to 87.8% lower predicted covariance cost</dd></div>
-          </dl>
-        </aside>
-
-        <div class="chase-study hero-chase" aria-label="Recorded OpenVINS follow views">
-          <header class="chase-heading">
-            <h2>Same estimator, same world—different path</h2>
-            <p>Two simulated OpenVINS runs share a seed and differ only in path. Both start accurate; after about 23 s the straight run drifts, ending half a metre off, while the oscillating run stays within a quarter of a metre. The run shown also moves vertically; purely sideways oscillation did equally well on average.</p>
-          </header>
-          <div class="chase-grid">
-            <article class="chase-case" data-chase="straight">
-              <header><h3>Nominal cruise</h3></header>
-              <div class="chase-viewport">
-                <canvas aria-label="Follow view of the straight baseline"></canvas>
-              </div>
-            </article>
-            <article class="chase-case" data-chase="weave_3d">
-              <header><h3>3D oscillation</h3></header>
-              <div class="chase-viewport">
-                <canvas aria-label="Follow view of the 3D oscillation"></canvas>
-              </div>
-            </article>
-          </div>
-          <div class="hero-sparkline-wrap">
-            <div class="hero-sparkline-head">
-              <div class="hero-sparkline-left">
-                <button id="hero-feature-play" class="control-btn" type="button" aria-label="Pause 3D playback">Pause</button>
-                <span id="hero-sparkline-readout">Instantaneous 3D error across the recorded run</span>
-              </div>
-              <div class="hero-sparkline-right">
-                <span class="hero-sparkline-hint">drag the curve to scrub time</span>
-                <output id="hero-feature-clock" for="hero-feature-time">8.0 s</output>
-              </div>
-            </div>
-            <input id="hero-feature-time" class="sr-only" type="range" min="8" max="41.3" step="0.01" value="8" aria-label="Scrub recorded run timeline">
-            <svg id="hero-error-sparkline" viewBox="0 0 960 68" role="img" aria-label="3D position error over time for nominal cruise versus 3D oscillation. Click or drag horizontally to scrub playback."></svg>
-          </div>
-          <p class="chase-key"><i class="truth-key"></i>truth <i class="estimate-key"></i>estimate <i class="covariance-key"></i>95% position covariance</p>
-        </div>
-
       </section>
 
-      <!-- ACT 1: PHYSICAL MECHANISM -->
-      <section class="parallax-story" id="viewpoint" aria-labelledby="viewpoint-title">
-        <div class="tufte-split">
-          <div class="tufte-split-copy">
-            <h2 id="viewpoint-title"><span class="chap-num">Step 01</span>Why sideways motion resolves depth</h2>
-            <p>An IMU integrates noisy rates and drifts; a single camera pixel pins a landmark only to a narrow angular wedge (±1 px), leaving distance open. Watch <em>view 2</em> move along the ray—then sideways—or drag it yourself.</p>
-            <p class="tufte-inline-note">Illustration only: the displacement is known and the heading fixed.</p>
+      <!-- Parallax, then the recorded camera views and results -->
+      <section class="scroll-scene" id="viewpoint" aria-label="Why sideways motion resolves depth" style="--screens: 4">
+        <div class="scroll-stage">
+          <div class="scroll-canvas"><canvas aria-label="3D scene: one landmark observed by the straight run and the weaving run, with its position uncertainty"></canvas></div>
+          <div class="scroll-captions">
+            <div data-from="0" data-to="0.2"><div>
+              <h2><span class="chap-num">Step 01</span>Why sideways motion resolves depth</h2>
+              <p>One look at a landmark gives a direction. It could be anywhere along the line.</p>
+            </div></div>
+            <div data-from="0.24" data-to="0.5"><div>
+              <h2>Flying straight barely helps</h2>
+              <p>This landmark is almost dead ahead. Each new sightline nearly repeats the last, so its distance stays vague.</p>
+              <p class="small">Orange: how uncertain its position is from its pixels so far.</p>
+            </div></div>
+            <div data-from="0.54" data-to="0.82"><div>
+              <h2>Moving sideways pins it down</h2>
+              <p>The sightlines now cross at an angle. Where they cross is where the landmark must be.</p>
+            </div></div>
+            <div data-from="0.86" data-to="1"><div>
+              <h2>Same landmark, same two seconds</h2>
+              <div class="meter" data-meter="straight">straight <span><i></i></span><b></b></div>
+              <div class="meter" data-meter="weave_3d">weaving <span><i></i></span><b></b></div>
+              <p>Landmarks off to the side give straight flight parallax too. The ones ahead need the weave.</p>
+              <p class="small">1σ distance uncertainty, computed from the recorded poses assuming 1 px noise and known camera positions.</p>
+            </div></div>
           </div>
-
-          <figure class="parallax-frame" aria-labelledby="view-demo-title">
-            <div class="parallax-toolbar">
-              <span id="view-demo-title">How far away is the landmark?</span>
-              <div class="parallax-actions">
-                <output id="parallax-metric" class="parallax-metric">lateral shift 1.2 m · overlap 15%</output>
-                <button type="button" id="view-demo-play" class="control-btn">Pause</button>
-                <button type="button" id="view-demo-reset" class="control-btn">Align on ray</button>
-              </div>
-            </div>
-            <div class="parallax-scroll">
-              <svg id="view-demo" viewBox="0 0 960 420" role="group" aria-label="Draggable camera with uncertainty wedges and two possible feature depths with their predicted image positions">
-                <defs>
-                  <pattern id="world-grid" width="64" height="64" patternUnits="userSpaceOnUse">
-                    <path d="M64 0H0V64" fill="none" stroke="#eceae3" stroke-width="1" />
-                  </pattern>
-                  <clipPath id="image-clip">
-                    <rect x="690" y="72" width="224" height="288" rx="2" />
-                  </clipPath>
-                </defs>
-                <text x="24" y="33" class="parallax-panel-title">World (top-down)</text>
-                <rect x="20" y="52" width="570" height="330" fill="url(#world-grid)" stroke="#e2e0d8" stroke-width="1" />
-                <path id="camera-field" class="parallax-fov" />
-                <polygon id="wedge-1" class="parallax-wedge wedge-initial" />
-                <polygon id="wedge-2" class="parallax-wedge wedge-current" />
-                <polygon id="wedge-overlap" class="parallax-overlap" />
-                <line id="ray-a" class="parallax-ray ray-near" x2="350" y2="190" />
-                <line id="ray-b" class="parallax-ray ray-far" x2="350" y2="95" />
-                <g class="camera-origin" aria-hidden="true">
-                  <circle cx="350" cy="315" r="7" />
-                  <text x="350" y="341" text-anchor="middle" class="parallax-origin-label">view 1</text>
-                </g>
-                <circle cx="350" cy="190" r="8.5" class="landmark-near" />
-                <text x="368" y="195" class="parallax-label landmark-label">near?</text>
-                <circle cx="350" cy="95" r="12" class="landmark-far" />
-                <text x="372" y="100" class="parallax-label landmark-label">far?</text>
-                <g id="camera-handle" tabindex="0" role="button" aria-label="Camera position. Drag or use arrow keys to move.">
-                  <circle class="camera-hit" r="29" />
-                  <circle class="camera-body" r="15" />
-                  <path class="camera-direction" d="M-8 -14 L0 -26 L8 -14" />
-                  <circle r="3" fill="#ffffff" />
-                </g>
-                <text id="camera-caption" class="parallax-label camera-caption">view 2 (drag)</text>
-
-                <text x="690" y="33" class="parallax-panel-title">Predicted image</text>
-                <rect x="690" y="72" width="224" height="288" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
-                <g clip-path="url(#image-clip)">
-                  <path d="M802 72V360 M690 216H914" stroke="#e2e0d8" stroke-width="1" />
-                  <circle id="pixel-b" cy="216" r="13" class="landmark-far" />
-                  <circle id="pixel-a" cy="216" r="7.5" class="landmark-near" />
-                </g>
-                <text id="pixel-a-label" y="184" class="parallax-label landmark-label">near?</text>
-                <text id="pixel-b-label" y="262" class="parallax-label landmark-label">far?</text>
-              </svg>
-            </div>
-            <p class="parallax-status" id="view-state" aria-live="polite">Wide sideways motion crosses the ±1 px wedges at an angle, collapsing depth uncertainty into a tight diamond.</p>
-          </figure>
+          <a class="scroll-skip" href="#observations">Skip to the results ↓</a>
         </div>
+      </section>
 
+      <section class="feature-study after-scene" aria-label="Recorded camera views and results">
         <div class="tufte-split recorded-views" id="observations">
           <div class="tufte-split-copy">
-            <h3>The same effect in simulated flight</h3>
+            <h3>What the camera sees</h3>
             <p>Flying straight, tracked features only creep outward from the image centre. Oscillating sweeps them across the sensor, and that parallax is what pins down depth. Hover a pixel for its depth.</p>
             <p class="tufte-inline-note">Features are the ones OpenVINS tracked, reprojected from the recorded poses without measurement noise.</p>
             <div class="feature-controls">
@@ -235,72 +179,39 @@
       </section>
 
       <!-- ACT 3A: LINKED RICCATI RECURSION & DIFFERENTIATION -->
-      <section class="riccati-story" id="riccati-story" aria-labelledby="riccati-title">
-        <div class="section-header-tufte">
-          <header class="section-prose">
-            <h2 id="riccati-title"><span class="chap-num">Step 02</span>How to move to minimise uncertainty</h2>
-            <p>Watch the path bend away from the straight line as its uncertainty score <span data-tex="inline">J_P</span> falls. Each step nudges every knot so that later sightlines cut across the long axis of the ellipse. Step through the stages, or drag any knot or the landmark.</p>
-          </header>
-          <aside class="tufte-margin-note">
-            <p>A live 2D toy problem. The quadrotor planner below uses the same mechanism.</p>
-          </aside>
+      <section class="riccati-block" id="riccati-story" aria-labelledby="riccati-title">
+      <div class="scroll-scene" id="riccati-scene" aria-label="How to move to minimise uncertainty" style="--screens: 4.2">
+        <div class="scroll-stage">
+          <div class="scroll-canvas scroll-sketch"><svg id="riccati-traj" viewBox="0 0 640 320" role="group" aria-label="Interactive 2D trajectory with predicted and updated covariance ellipses, gradient pull arrows, and draggable landmark"></svg></div>
+          <div class="scroll-captions">
+            <div data-from="0" data-to="0.2"><div>
+              <h2 id="riccati-title"><span class="chap-num">Step 02</span>How to move to minimise uncertainty</h2>
+              <p>Between looks, the IMU drifts. Uncertainty grows equally in every direction.</p>
+              <div class="riccati-eq" data-riccati-term="predict"><span class="eq-tag eq-tag-blue">Predict (IMU)</span><div data-tex="inline">\mathbf P_k^- = \mathbf F_d\,\mathbf P_{k-1}^+\,\mathbf F_d^\top + \mathbf Q_d</div></div>
+            </div></div>
+            <div data-from="0.23" data-to="0.43"><div>
+              <h2>Each look squeezes it one way</h2>
+              <p>A camera update shrinks the ellipse across the sightline and leaves it long along it.</p>
+              <div class="riccati-eq" data-riccati-term="update"><span class="eq-tag eq-tag-blue">Update (camera)</span><div data-tex="inline">\mathbf P_k^+ = \mathbf P_k^- - \mathbf P_k^-\,\mathbf H^\top \mathbf S_k^{-1} \mathbf H\,\mathbf P_k^-</div></div>
+              <div class="riccati-eq" data-riccati-term="innovation"><span class="eq-tag eq-tag-ochre">with</span><div data-tex="inline">\mathbf S_k = \mathbf H(\mathbf X_k)\,\mathbf P_k^-\,\mathbf H^\top + \mathbf R</div></div>
+            </div></div>
+            <div data-from="0.46" data-to="0.62"><div>
+              <h2>Ask which nudge would help</h2>
+              <p>Run the recursion backwards. Each arrow shows which way to push that point so later sightlines cut the long axis.</p>
+              <div class="riccati-eq" data-riccati-term="grad"><span class="eq-tag eq-tag-grad">Gradient</span><div data-tex="inline">-\nabla_{\mathbf X_k} J_P = -\frac{\partial J_P}{\partial \mathbf P^+}\frac{\partial \mathbf P^+}{\partial \mathbf H}\frac{\partial \mathbf H}{\partial \mathbf X_k}</div></div>
+            </div></div>
+            <div data-from="0.65" data-to="1"><div>
+              <h2>Take the step, then repeat</h2>
+              <p>The path bends away from the straight line and the total uncertainty falls.</p>
+              <div class="riccati-eq" data-riccati-term="cost"><span class="eq-tag eq-tag-ink">Score</span><div data-tex="inline">J_P = \sum_{k=1}^{5} \operatorname{tr}(\mathbf C_p\,\mathbf P_k^+\,\mathbf C_p^\top)</div></div>
+              <p class="riccati-live"><output id="riccati-cost-live"></output> <output id="riccati-iter"></output></p>
+              <p class="small">A live 2D toy problem. Drag any point or the landmark; scrolling takes over again.</p>
+            </div></div>
+          </div>
+          <a class="scroll-skip" href="#experiment">Skip to the planner ↓</a>
         </div>
-
-        <div class="riccati-frame">
-          <div class="riccati-bar">
-            <div class="riccati-stages" role="group" aria-label="Riccati recursion stage">
-              <button type="button" data-riccati-stage="predict" aria-pressed="false">1 · Predict</button>
-              <button type="button" data-riccati-stage="observe" aria-pressed="true">2 · Observe</button>
-              <button type="button" data-riccati-stage="differentiate" aria-pressed="false">3 · Differentiate</button>
-              <button type="button" data-riccati-stage="optimise" aria-pressed="false">4 · Optimise</button>
-            </div>
-            <div class="riccati-bar-right">
-              <div class="riccati-opt-controls" hidden>
-                <button type="button" id="riccati-play" class="control-btn">Animate</button>
-                <button type="button" id="riccati-step" class="control-btn">Step</button>
-                <button type="button" id="riccati-reset" class="control-btn">Reset</button>
-                <output id="riccati-iter">iter 0</output>
-              </div>
-              <output id="riccati-cost-live" class="riccati-cost-live"><em>J</em><sub>P</sub> = 1.67 m²</output>
-            </div>
-          </div>
-
-
-          <div class="riccati-split">
-            <div class="riccati-visual">
-              <svg id="riccati-traj" viewBox="0 0 640 320" role="group" aria-label="Interactive 2D trajectory with predicted and updated covariance ellipses, gradient pull arrows, and draggable landmark"></svg>
-            </div>
-            <div class="riccati-math" aria-label="Symbolic Kalman-Riccati recursion">
-              <p class="riccati-pane-label">The same steps as equations · hover a line</p>
-              <div class="riccati-eq" data-riccati-term="predict">
-                <span class="eq-tag eq-tag-blue">Predict (IMU)</span>
-                <div data-tex="inline">\mathbf P_k^- = \mathbf F_d\,\mathbf P_{k-1}^+\,\mathbf F_d^\top + \mathbf Q_d</div>
-                <small>IMU process noise inflates the dashed ellipse between knots.</small>
-              </div>
-              <div class="riccati-eq" data-riccati-term="innovation">
-                <span class="eq-tag eq-tag-ochre">Innovation</span>
-                <div data-tex="inline">\mathbf S_k = \mathbf H(\mathbf X_k)\,\mathbf P_k^-\,\mathbf H^\top + \mathbf R</div>
-                <small>Viewing Jacobian <span data-tex="inline">\mathbf H</span> projects uncertainty perpendicular to the sightline.</small>
-              </div>
-              <div class="riccati-eq" data-riccati-term="update">
-                <span class="eq-tag eq-tag-blue">Update (Camera)</span>
-                <div data-tex="inline">\mathbf P_k^+ = \mathbf P_k^- - \mathbf P_k^-\,\mathbf H^\top \mathbf S_k^{-1} \mathbf H\,\mathbf P_k^-</div>
-                <small>Pinches the dashed ellipse into the solid posterior <span data-tex="inline">\mathbf P_k^+</span>.</small>
-              </div>
-              <div class="riccati-eq" data-riccati-term="cost">
-                <span class="eq-tag eq-tag-ink">Scalar objective</span>
-                <div data-tex="inline">J_P = \sum_{k=1}^{5} \operatorname{tr}(\mathbf C_p\,\mathbf P_k^+\,\mathbf C_p^\top)</div>
-                <small>Sums horizontal position variance across the whole horizon.</small>
-              </div>
-              <div class="riccati-eq riccati-eq-grad" data-riccati-term="grad">
-                <span class="eq-tag eq-tag-grad">Reverse-mode gradient</span>
-                <div data-tex="inline">-\nabla_{\mathbf X_k} J_P = -\frac{\partial J_P}{\partial \mathbf P^+}\frac{\partial \mathbf P^+}{\partial \mathbf H}\frac{\partial \mathbf H}{\partial \mathbf X_k}</div>
-                <small>Pulls each knot sideways so future sightlines cut the ellipse's long axis.</small>
-              </div>
-            </div>
-
-          </div>
-          <details class="formulation-details">
+      </div>
+        <div class="after-scene"><details class="formulation-details">
             <summary><strong>How the gradient is computed</strong><span>the same steps as a graph, run backwards</span></summary>
           <div class="riccati-dag-wrap">
             <p class="riccati-pane-label">How uncertainty flows into the score · hover a node</p>
@@ -308,17 +219,42 @@
               <svg id="riccati-dag" viewBox="0 0 980 160" role="img" aria-label="Unrolled 5-step Kalman-Riccati computation graph linking trajectory knots, predicted covariance, camera updates, and scalar cost"></svg>
             </div>
           </div>
-          </details>
-        </div>
+        </details></div>
       </section>
 
       <!-- ACT 3B: FULL QUADROTOR PLANNER & LANDMARK LAYOUT RESULTS -->
-      <section class="optimizer-story" id="experiment" aria-labelledby="optimizer-title">
+      <section class="scroll-scene" id="experiment" aria-label="Quadrotor plans under a motion budget" style="--screens: 4.6">
+        <div class="scroll-stage">
+          <div class="scroll-canvas"><canvas aria-label="3D scene: planned quadrotor paths towards a goal, with position uncertainty at true scale"></canvas></div>
+          <div class="scroll-captions">
+            <div data-from="0" data-to="0.25"><div>
+              <h2><span class="chap-num">Step 03</span>Quadrotor plans under a motion budget</h2>
+              <p>The cheapest path flies straight at the landmark. It never sees it from a new angle, so uncertainty balloons.</p>
+              <p class="small">So far the paths were designed by hand and flown in OpenVINS. From here a planner chooses them, with one known landmark, tested in a separate filter simulation.</p>
+            </div></div>
+            <div data-from="0.28" data-to="0.55"><div>
+              <h2>Now allow some extra motion</h2>
+              <p>The budget <b class="live" data-live="epsilon">ε = 0.00</b> caps extra motion cost: 0.2 means 20% more. The plan bends, and covariance falls by <b class="live" data-live="reduction">0.0%</b>.</p>
+              <p class="small">Plans were solved in advance at 15 budgets; the display blends between neighbours.</p>
+            </div></div>
+            <div data-from="0.59" data-to="0.81"><div>
+              <h2>It flies to see</h2>
+              <p>At ε = 3 the plan swings to both sides on its way, so its sightlines cross.</p>
+            </div></div>
+            <div data-from="0.85" data-to="1"><div>
+              <h2>Move the landmark, and the plan changes</h2>
+              <p>With the landmark off to the left, the best path bows left instead.</p>
+            </div></div>
+          </div>
+          <a class="scroll-skip" href="#explore-plans">Skip to try it yourself ↓</a>
+        </div>
+      </section>
+
+      <section class="optimizer-story after-scene" id="explore-plans" aria-labelledby="optimizer-title">
         <div class="section-header-tufte">
           <header class="section-prose">
-            <h2 id="optimizer-title"><span class="chap-num">Step 03</span>Quadrotor plans under a motion budget</h2>
-            <p>Step 01 compared hand-designed paths in OpenVINS. From here a planner chooses the path, modelled with one known landmark. Its plans are tested in a separate filter simulation, not in OpenVINS.</p>
-            <p>How much certainty does extra motion buy? Here ε caps the extra motion cost, so 0.2 means 20%. At <span class="tangle-scrub" id="optimizer-scrub-eps" tabindex="0" role="slider" aria-label="Drag horizontally to adjust motion allowance epsilon" aria-valuemin="0" aria-valuemax="14" aria-valuenow="5">ε = 0.2</span>, the plan has <strong id="optimizer-scrub-reduction" class="tangle-out">lower covariance</strong> than the cheapest path. Drag ε, or click any plan.</p>
+            <h2 id="optimizer-title">Try it: set the budget yourself</h2>
+            <p>At <span class="tangle-scrub" id="optimizer-scrub-eps" tabindex="0" role="slider" aria-label="Drag horizontally to adjust motion allowance epsilon" aria-valuemin="0" aria-valuemax="14" aria-valuenow="5">ε = 0.2</span>, the plan has <strong id="optimizer-scrub-reduction" class="tangle-out">lower covariance</strong> than the cheapest path. Drag ε, or click any plan.</p>
           </header>
           <aside class="tufte-margin-note">
             <p>The 15 plans along the curve were solved in advance. As ε glides, the display blends between neighbours.</p>
@@ -404,11 +340,34 @@
 
 
       <!-- ACT 4: MONTE CARLO VALIDATION & CODE -->
-      <section class="validation-story" id="results" aria-labelledby="validation-title">
+      <section class="scroll-scene" id="results" aria-label="Do the predictions hold up?" style="--screens: 3.5">
+        <div class="scroll-stage">
+          <div class="scroll-canvas"><canvas aria-label="3D scene: predicted uncertainty against the realised error of 200 simulated trials"></canvas></div>
+          <div class="scroll-captions">
+            <div data-from="0" data-to="0.31"><div>
+              <h2><span class="chap-num">Step 04</span>Do the predictions hold up?</h2>
+              <p>We flew each plan 200 times in simulation. On the cheapest path, the real error grows just as predicted.</p>
+              <p class="small">Dashed: predicted. Orange: root-mean-square error of 200 nonlinear EKF trials with matched noise.</p>
+            </div></div>
+            <div data-from="0.36" data-to="0.62"><div>
+              <h2>A small budget promises too much</h2>
+              <p>At ε = 0.1 the planner expects 0.20 m at the goal. The trials reach 0.44 m: better than the cheapest path, but worse than promised.</p>
+            </div></div>
+            <div data-from="0.68" data-to="1"><div>
+              <h2>A larger budget delivers</h2>
+              <p>At ε = 3, predicted and real error nearly match.</p>
+              <p class="small">These trials test the ranking of open-loop plans, not closed-loop flight or OpenVINS failures.</p>
+            </div></div>
+          </div>
+          <a class="scroll-skip" href="#trial-charts">Skip to the charts ↓</a>
+        </div>
+      </section>
+
+      <section class="validation-story after-scene" id="trial-charts" aria-labelledby="validation-title">
         <div class="section-header-tufte">
           <header class="section-prose">
-            <h2 id="validation-title"><span class="chap-num">Step 04</span>Do the predictions hold up?</h2>
-            <p>Yes, in simulation. Over 200 nonlinear EKF trials per centred-landmark plan, with matched noise, realised error follows the planner's prediction and at ε = 3 the filter stays close to calibrated, while the cheapest path leaves it overconfident.</p>
+            <h2 id="validation-title">Error and confidence over the whole flight</h2>
+            <p>At ε = 3 the filter also stays close to calibrated, while the cheapest path leaves it overconfident.</p>
           </header>
           <aside class="tufte-margin-note">
             <p><strong>NEES</strong> compares realised error against the filter's own covariance: 2 is well-calibrated in 2D; values far above 2 mean the filter is overconfident.</p>
@@ -561,12 +520,12 @@
               <button type="button" data-focus-button="camera" aria-pressed="false">Camera</button>
             </div>
             <div class="diagram-scroll">
-              <div id="system-diagram-slot" data-src="assets/system-diagram.svg?v=20261213-sketchbook-17">
+              <div id="system-diagram-slot" data-src="assets/system-diagram.svg?v=20261213-sketchbook-21">
                 <a href="assets/system-diagram.svg">Open the system diagram</a>
               </div>
             </div>
             <figcaption class="diagram-caption">
-              <p data-caption="imu"><strong>IMU</strong> measures body-frame specific force (<span data-tex="inline">\mathbf f_B</span>, rotated via <span data-tex="inline">\mathbf R_{WB}\mathbf f_B</span> against gravity <span data-tex="inline">\mathbf g_W</span>) and angular rate (<span data-tex="inline">\boldsymbol\omega_B</span>). Position comes only from integrating these, so their errors accumulate. The purple arrow on each quadrotor at the top of the page is this force, computed from the recorded motion.</p>
+              <p data-caption="imu"><strong>IMU</strong> measures body-frame specific force (<span data-tex="inline">\mathbf f_B</span>, rotated via <span data-tex="inline">\mathbf R_{WB}\mathbf f_B</span> against gravity <span data-tex="inline">\mathbf g_W</span>) and angular rate (<span data-tex="inline">\boldsymbol\omega_B</span>). Position comes only from integrating these, so their errors accumulate. The purple arrow in the opening scene is this force, computed from the recorded motion.</p>
               <p data-caption="camera"><strong>Camera</strong> projects a 3D world landmark (<span data-tex="inline">\boldsymbol\ell^W</span>) along the optical axis onto a 2D pixel (<span data-tex="inline">\mathbf z=(u,v)</span>). Distance along that ray is lost.</p>
             </figcaption>
           </figure>

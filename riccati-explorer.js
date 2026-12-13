@@ -673,14 +673,21 @@
 
   render();
 
-  // Play the optimisation once when the sketch first comes into view, unless already in use.
-  let touched = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const frame = trajSvg.closest(".riccati-frame");
-  ["pointerdown", "keydown"].forEach((type) => frame.addEventListener(type, () => { touched = true; }, { once: true }));
-  const watcher = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    watcher.disconnect();
-    if (!touched) stageButtons.find((btn) => btn.dataset.riccatiStage === "optimise").click();
-  }, { threshold: 0.6 });
-  watcher.observe(trajSvg);
+  // Scroll drives the stages and the optimiser. Dragging edits the sketch until the next scroll.
+  const STEPS = 18, schedule = [[0, 0, 0, 0, 0, 0, 0]];
+  for (let n = 0; n < STEPS; n += 1) {
+    const last = schedule[n], g = computeGradient(last);
+    schedule.push(last.map((y, k) => k >= 1 && k <= 5 ? clamp(y - 1.15 * g[k], -2.1, 2.1) : y));
+  }
+  let shown = null;
+  window.StoryKit?.onScroll(root.querySelector(".scroll-scene"), (p) => {
+    const next = p < 0.215 ? "predict" : p < 0.445 ? "observe" : p < 0.635 ? "differentiate" : "optimise";
+    const at = clamp((p - 0.66) / 0.26, 0, 1) * STEPS, state = `${next}|${at.toFixed(2)}`;
+    if (state === shown || activeDrag) return;
+    shown = state; stage = next; iteration = Math.round(at);
+    const n = Math.min(STEPS - 1, Math.floor(at));
+    ys = schedule[n].map((y, k) => y + (schedule[n + 1][k] - y) * (at - n));
+    Object.assign(landmark, defaultLandmark);
+    render();
+  }, () => { const r = root.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
 })();
