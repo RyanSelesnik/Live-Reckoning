@@ -178,7 +178,23 @@
       ctx.fillStyle = color; ctx.fillText(words, x + gap, y); ctx.restore();
     }
 
-    const stage = { view, ctx, rig, camera, drawModel, text, isPhone: () => canvas.clientWidth <= 780 };
+    // Caption words tied to the picture: <b data-link="imu">. The scene says how strongly each is
+    // in play; pointing at the word brings it up at any time. The same number drives both sides.
+    const words = {};
+    section.querySelectorAll("[data-link]").forEach((node) => {
+      const word = (words[node.dataset.link] ||= { nodes: [], over: false, hover: 0 });
+      word.nodes.push(node);
+      node.addEventListener("pointerenter", () => { word.over = true; }); node.addEventListener("pointerleave", () => { word.over = false; });
+    });
+    const linked = (id, scripted = 0) => {
+      const word = words[id]; if (!word) return scripted;
+      word.hover += ((word.over ? 1 : 0) - word.hover) * (still ? 1 : 0.14);
+      const on = Math.max(clamp(scripted), word.hover < 0.01 ? 0 : word.hover), shown = on.toFixed(2);
+      if (shown !== word.shown) { word.shown = shown; word.nodes.forEach((n) => n.style.setProperty("--on", shown)); }
+      return on;
+    };
+
+    const stage = { view, ctx, rig, camera, drawModel, text, linked, isPhone: () => canvas.clientWidth <= 780 };
     onScroll(section, (p, clock, step) => {
       const settle = Math.exp(-Math.abs(step) * 40); user.azim *= settle; user.elev *= settle;
       draw(stage, p, clock);

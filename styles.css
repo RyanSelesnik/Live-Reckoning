@@ -4933,3 +4933,10 @@ input.sr-only { left: 0; width: 1px; min-width: 0; }
 .riccati-sandbox .riccati-opt-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 #camera-view .scroll-captions::before { width: 37%; }
+
+/* Caption words that light up with their part of the picture. */
+.scroll-scene [data-link]:not(.meter) {
+  background: linear-gradient(currentColor, currentColor) 0 96% / calc(var(--on, 0) * 100%) 1.5px no-repeat;
+  cursor: default;
+}
+.scroll-captions .is-current [data-link] { pointer-events: auto; }

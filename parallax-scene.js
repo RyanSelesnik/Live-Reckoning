@@ -72,7 +72,7 @@
       view.line(path, { color: S.rgba(C.ink, 0.25), width: 1.1, dash: [4, 4] });
       view.line([...frames.slice(first, first + n + 1).map((f) => f[1].slice(0, 3)), now.truth.p], { color: C.ink, width: 2.2 });
       for (let i = 0; i <= n; i += 2) view.line([frames[first + i][1].slice(0, 3), LANDMARK], { color: S.rgba(C.amber, 0.3), width: 1 });
-      view.line([now.truth.p, LANDMARK], { color: C.amber, width: 1.8 });
+      view.line([now.truth.p, LANDMARK], { color: C.amber, width: 1.6 + 1.2 * stage.sight });
     });
     const a = history[run][Math.max(1, n)], b = history[run][Math.min(count - 1, Math.max(1, n) + 1)], k = n < 1 ? 0 : at - n;
     const sigma = lerp(a.sigma, b.sigma, k), long = Math.min(CAP, sigma);
@@ -92,10 +92,10 @@
     const ring = (k) => Array.from({ length: 56 }, (_, i) => at(k * sigma * Math.cos(i / 28 * Math.PI), k * thick * Math.sin(i / 28 * Math.PI)));
     K.faded(ctx, alpha, () => {
       if (!ghost) {
-        view.fill(ring(2), S.rgba(colour, 0.12)); view.fill(ring(1.5), S.rgba(colour, 0.14)); view.fill(ring(1), S.rgba(colour, 0.42));
+        view.fill(ring(2), S.rgba(colour, 0.12)); view.fill(ring(1.5), S.rgba(colour, 0.14)); view.fill(ring(1), S.rgba(colour, 0.34 + 0.12 * stage.spread));
         draws.forEach(([a, b]) => view.dot(at(a * sigma, b * thick), 1.8, S.rgba(colour, 0.75)));
       }
-      view.line(ring(1), { color: colour, width: ghost ? 1.6 : 2.6, dash: ghost ? [5, 4] : undefined, close: true });
+      view.line(ring(1), { color: colour, width: ghost ? 1.6 : 2 + 1.2 * stage.spread, dash: ghost ? [5, 4] : undefined, close: true });
       if (label) {
         const y = -lift * 0.38, ends = [at(-sigma, y), at(sigma, y)];
         view.line(ends, { color: colour, width: 1.6 }); ends.forEach((_, i) => view.line([at(i ? sigma : -sigma, y - 0.06), at(i ? sigma : -sigma, y + 0.06)], { color: colour, width: 1.6 }));
@@ -105,6 +105,8 @@
   }
 
   K.createStage(story, (stage, p, clock) => {
+    stage.sight = stage.linked("sight", clamp(Math.min(track.straight(p), 1 - track.near(p)) * 4) * (p < 0.5 ? 1 : 0) || clamp(Math.min(track.weave(p), 1 - track.near(p)) * 4));
+    stage.spread = stage.linked("spread", track.near(p));
     const { view, ctx, text } = stage, spin = K.spinAt(clock), one = track.one(p);
     const size = stage.isPhone() ? 1.45 : 1;
     const near = track.near(p);

@@ -83,13 +83,14 @@
       const { view, text } = stage, t = K.still ? 30 : 8.4 + clock / 1000 * 3 % 32.5, lead = row(paths.straight, t), follow = track.follow(p);
       stage.camera({ azim: track.azim(p), elev: track.elev(p), dist: track.dist(p) * (stage.isPhone() ? 1.35 : 1), target: [lerp(15, lead[0] - 1, follow), 0, 3], clock });
       view.grid({ x: [0, 32, 4], y: [-8, 8, 4] }); view.cloud(experiment.landmarks, "rgba(118, 123, 126, 0.2)");
-      RUNS.forEach(([run, name, colour], i) => {
+      const picked = RUNS.map(([run]) => stage.linked(run)), strongest = Math.max(...picked);
+      RUNS.forEach(([run, name, colour], i) => K.faded(view.ctx, 1 - 0.8 * (strongest - picked[i]), () => {
         const T = paths[run], pose = poseOf(T, t);
         view.line(T.map((q) => q.slice(1, 4)), { color: S.rgba(colour, 0.22), width: 1.2 });
         view.line([...T.filter((q) => q[0] < t).map((q) => q.slice(1, 4)), pose.p], { color: colour, width: 2.8 });
         stage.drawModel(pose, 1.8, 0, { amount: 0 }, K.spinAt(clock));
-        text(pose.p, name, { color: colour, weight: 600, align: "center", alpha: 1 - track.bars(p), dy: i % 2 ? 40 : -32 });
-      });
+        text(pose.p, name, { color: colour, weight: 600, align: "center", alpha: Math.max(1 - track.bars(p), picked[i]), dy: i % 2 ? 40 : -32 });
+      }));
       bars.forEach((bar) => { const r = RUNS.find((q) => q[0] === bar.closest("[data-meter]").dataset.meter); bar.style.width = `${r[3] / 0.6712 * 100 * track.bars(p)}%`; });
     });
   }

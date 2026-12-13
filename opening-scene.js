@@ -18,6 +18,9 @@
     names: key([[0.36, 0], [0.42, 1], [0.46, 1], [0.49, 0]]),
     imu: key([[0.46, 0], [0.5, 1], [0.58, 1], [0.61, 0]]),
     camera: key([[0.58, 0], [0.63, 1], [0.71, 1], [0.75, 0]]),
+    // Two sensors: each is picked out as its word comes up. Camera: pixel, then ray, then "anywhere".
+    sayImu: key([[0.375, 0], [0.395, 1], [0.42, 1], [0.432, 0]]), sayCamera: key([[0.428, 0], [0.44, 1], [0.47, 1], [0.485, 0]]),
+    pixel: key([[0.6, 0], [0.625, 1], [0.645, 1], [0.665, 0]]), ray: key([[0.645, 0], [0.675, 1]]), anywhere: key([[0.675, 0], [0.7, 1]]),
     modelScale: key([[0, 2.6], [0.28, 1], [0.76, 1], [0.88, 1.9]])
   };
 
@@ -52,11 +55,18 @@
     const near = clamp((10 - rig.dist) / 7), far = 1 - near * 0.75;
     view.grid({ x: [0, 36, 4], y: [-8, 8, 4] });
     view.cloud(experiment.landmarks, `rgba(118, 123, 126, ${0.36 * far})`, 1.7);
-    drawRun(view, RUN, now, 1, compare);
-    if (compare > 0.02) drawRun(view, "straight", other, compare, compare);
+    // Pointing at a row in the comparison quietens the other run.
+    const quiet = (id) => 1 - 0.75 * compare * stage.linked(id);
+    K.faded(ctx, quiet("straight"), () => drawRun(view, RUN, now, 1, compare));
+    if (compare > 0.02) K.faded(ctx, quiet("weave"), () => drawRun(view, "straight", other, compare, compare));
 
     const scale = track.modelScale(p), spin = still ? 0.6 : clock / 1000 * 5 * (1 - explode * 0.93);
-    const focus = imu > camera ? { id: "imu", amount: imu } : { id: "camera", amount: camera };
+    const open = track.names(p), onImu = Math.max(imu, stage.linked("imu", Math.max(imu, track.sayImu(p))) * 0.8 * Math.max(open, imu));
+    const onCamera = Math.max(camera, stage.linked("camera", Math.max(camera, track.sayCamera(p))) * 0.8 * Math.max(open, camera));
+    const focus = onImu > onCamera ? { id: "imu", amount: onImu } : { id: "camera", amount: onCamera };
+    const force = stage.linked("force", imu), pixel = stage.linked("pixel", track.pixel(p)), anywhere = track.anywhere(p), ray = track.ray(p);
+    const rayOn = stage.linked("ray", ray * (1 - anywhere)), anyOn = stage.linked("anywhere", anywhere);
+
     if (compare > 0.02) {
       [[other, "straight"], [now, "weaving"]].forEach(([run, name]) => {
         view.ellipsoid(run.estimate.p, run.frame[3].map((v) => v * compare), run.frame[4], C.alert);
@@ -76,14 +86,15 @@
       ctx.save(); ctx.globalAlpha = camera;
       view.frustum(eyePose, 0.42);
       const along = (d) => S.bodyToWorld(eyePose, S.pixelToBody(feature[1], feature[2], d));
-      view.line([along(0), along(6)], { color: S.rgba(C.amber, 0.2), width: 6 });
-      view.line([along(0), along(6)], { color: C.amber, width: 1.8 });
-      view.dot(along(0.42), 4.5, C.amber, "#FFFFFF");
+      const reach = 0.42 + 5.58 * ray;
+      view.line([along(0), along(reach)], { color: S.rgba(C.amber, 0.2), width: 6 + 5 * rayOn });
+      view.line([along(0), along(reach)], { color: C.amber, width: 1.8 + 0.8 * rayOn });
+      view.dot(along(0.42), 4.5 + 2.5 * pixel, C.amber, "#FFFFFF");
       ctx.restore();
       text(along(0.42), "one pixel", { color: "#86683A", alpha: camera, dx: -8, dy: -22, align: "right", leader: true });
       [0.62, 0.86].forEach((d, i) => {
-        ctx.save(); ctx.globalAlpha = camera; view.dot(along(d), 6, "#FAF9F6", C.amber); ctx.restore();
-        if (!phone || !i) text(along(d), i ? "or here?" : "here?", { color: "#86683A", alpha: camera, dx: 8, dy: 18 });
+        K.faded(ctx, camera * anywhere, () => view.dot(along(d), 5.5 + 2 * anyOn, "#FAF9F6", C.amber));
+        if (!phone || !i) text(along(d), i ? "or here?" : "here?", { color: "#86683A", alpha: camera * anywhere, dx: 8, dy: 18 });
       });
     }
     // IMU: the specific force computed from the recorded motion at this instant.
@@ -91,7 +102,7 @@
       const seat = shown.at(add([0, 0, 0.026], shown.offset("imu"))), size = 0.026;
       ctx.save(); ctx.globalAlpha = imu;
       view.arrow(seat, add(seat, [0, 0, -9.81 * size]), C.soft, 1.6);
-      view.arrow(seat, add(seat, now.force, size), C.plum, 2.6);
+      view.arrow(seat, add(seat, now.force, size), C.plum, 2.2 + 1.2 * force);
       ctx.restore();
       text(add(seat, now.force, size), `feels ${Math.hypot(...now.force).toFixed(1)} m/s²`, { color: C.plum, alpha: imu, dx: 8, dy: 4, weight: 600 });
       text(add(seat, [0, 0, -9.81 * size]), "gravity", { color: C.soft, alpha: imu, dx: 8, dy: 4 });
@@ -100,7 +111,7 @@
     if (names > 0.02) parts.filter((q) => q.name && (!phone || ["imu", "camera", "computer"].includes(q.id))).forEach((q) => {
       const strong = q.id === "imu" || q.id === "camera", reach = phone ? 26 : 62;
       text(shown.at(add(q.at, q.away, explode)), phone ? q.name.split(":")[0] : q.name, {
-        alpha: names * (strong ? 1 : 0.72), color: q.id === "imu" ? C.plum : q.id === "camera" ? C.teal : C.soft,
+        alpha: names * (strong ? 1 : 0.72) * (q.id === focus.id ? 1 : 1 - 0.65 * focus.amount), color: q.id === "imu" ? C.plum : q.id === "camera" ? C.teal : C.soft,
         dx: q.side * reach, dy: q.id === "camera" ? 34 : -6, align: q.side > 0 ? "left" : "right", leader: true, weight: strong ? 600 : 400
       });
     });
