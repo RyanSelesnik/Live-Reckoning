@@ -11,7 +11,105 @@
   const at = (list, s) => { const i = clamp(Math.floor(s), 0, list.length - 2); return mix(list[i], list[i + 1], clamp(s - i)); };
   const say = (section, name, words) => { const n = section.querySelector(`[data-live="${name}"]`); if (n && n.textContent !== words) n.textContent = words; };
 
-  // ---- Dead reckoning, the camera, and what is left ----
+  // ---- Adding up, by hand ----
+  const adding = document.getElementById("adding-up");
+  if (adding) {
+    const DEG = Math.PI / 180, STEPS = 5, TURN = 18 * DEG, FIRST = -48 * DEG, LENGTHS = [0.8, 1.25, 1.5, 1.55, 1.55];
+    const spin2 = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)], plus = (a, b) => [a[0] + b[0], a[1] + b[1]], minus = (a, b) => [a[0] - b[0], a[1] - b[1]];
+    // The pushes that fly this path, as the sensor feels them: in the quadrotor's own directions.
+    const felt = []; { let last = [0, 0]; LENGTHS.forEach((l, i) => { const a = FIRST + TURN * (i + 1), step = spin2([l, 0], a); felt.push(spin2(minus(step, last), -a)); last = step; }); }
+    // Dead reckoning: add the turn, point the push, add it to the last step, add the step to the position.
+    function reckon(extraTurn, extraPush) {
+      let face = FIRST, step = [0, 0], at = [0, 0]; const out = [];
+      felt.forEach((f) => { face += TURN + extraTurn; const push = spin2(plus(f, extraPush), face), carry = step; step = plus(carry, push); out.push({ from: at, carry, push, step, face }); at = plus(at, step); });
+      return out;
+    }
+    const right = reckon(0, [0, 0]), wrong = reckon(-3 * DEG, [0.05, 0]), tipOf = (s, k = 1) => [s.from[0] + s.step[0] * k, s.from[1] + s.step[1] * k];
+    const gaps = right.map((s, i) => Math.hypot(...minus(tipOf(s), tipOf(wrong[i])))), PACE = [800, 2000, 1050], REST = 2200;
+    let part = -1, began = 0;
+    K.createStage(adding, (stage, p, clock) => {
+      const { view, ctx, text, linked } = stage, phone = stage.isPhone(), scene = p < 0.32 ? 0 : p < 0.66 ? 1 : 2;
+      if (scene !== part) { part = scene; began = clock; }
+      const play = STEPS * PACE[scene], beat = (clock - began) % (play + REST), u = still ? STEPS : clamp(beat / play) * STEPS, n = Math.min(STEPS, Math.floor(u)), t = u - n;
+      const edges = (1 - ramp(p, 0.29, 0.32)) * (scene === 0) + ramp(p, 0.32, 0.35) * (1 - ramp(p, 0.63, 0.66)) * (scene === 1) + ramp(p, 0.66, 0.69) * (scene === 2);
+      const live = edges * (still ? 1 : clamp(beat / 220) * clamp((play + REST - beat) / 220)), wide = ramp(p, 0.3, 0.36);
+      stage.camera({ azim: -90, elev: lerp(50, 62, wide), dist: phone ? lerp(5, 6.6, wide) : lerp(6.4, 7.6, wide), target: mix([0.3, 0.1, 0], [phone ? 3.05 : 2.75, 0.35, 0], wide), clock: 0 });
+      view.grid({ x: [-3, 9, 1], y: [-4, 6, 1] });
+      const up = ([x, y], z = 0.06) => [x, y, z], pose = ([x, y], a) => ({ p: [x, y, 0.06], R: [[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Math.cos(a), 0], [0, 0, 1]] });
+      const drone = (q, a, size = 1.7) => stage.drawModel(pose(q, a), size, 0, { amount: 0 }, K.spinAt(clock)), soft = (v) => v * v * (3 - 2 * v);
+
+      if (scene === 0) faded(ctx, live, () => {
+        const turn = linked("turn", u < STEPS ? 1 : 0), face = linked("face", u >= STEPS ? 1 : 0), ray = (a, q) => [q * Math.cos(a), q * Math.sin(a), 0], R = 1.75;
+        const facing = FIRST + TURN * (n + (n < STEPS ? soft(clamp(t / 0.6)) : 0));
+        for (let i = 0; i < STEPS && i <= n; i++) {
+          const a = FIRST + TURN * i, b = Math.min(facing, a + TURN); if (b - a < 0.005) continue;
+          const slice = [[0, 0, 0], ...Array.from({ length: 9 }, (_, j) => ray(lerp(a, b, j / 8), R))];
+          view.fill(slice, rgba(C.plum, (i === n ? 0.42 : i % 2 ? 0.26 : 0.17) + 0.08 * turn)); view.line(slice, { color: rgba(C.plum, 0.6), width: 1, close: true });
+          text(ray((a + b) / 2, R + 0.24), "+18°", { color: C.plum, weight: 600, align: "center", dy: 4, alpha: live * clamp((b - a) / TURN * 2 - 1) * (phone && i !== Math.min(n, STEPS - 1) ? 0 : 1) });
+        }
+        view.line([[0, 0, 0], ray(FIRST, 2.5)], { color: rgba(C.ink, 0.45), width: 1.2, dash: [4, 4] }); text(ray(FIRST, 2.5), "facing at the start", { color: C.soft, align: "center", dy: 18, alpha: live });
+        view.arrow([0, 0, 0], ray(facing, 2.5), C.ink, 2.4 + 1.6 * face); text(ray(facing, 2.5), `facing now: ${Math.round((facing - FIRST) / DEG)}°`, { weight: 600, align: "center", dy: -14, alpha: live });
+        drone([0, 0], facing, 2);
+      });
+
+      // One path built from its steps: how far the newest one has got is set by `travel`.
+      const follow = (steps, travel, turned) => {
+        const k = Math.min(n, STEPS - 1), s = steps[k], done = n === STEPS;
+        return { q: tipOf(s, done ? 1 : travel), face: done ? s.face : lerp(k ? steps[k - 1].face : FIRST, s.face, turned) };
+      };
+      const chain = (steps, colour, travel) => steps.forEach((s, i) => {
+        if (i > n || n === STEPS && i === n) return;
+        const joined = i < n ? 1 : travel;
+        if (joined > 0.01) view.line([up(s.from), up(tipOf(s, joined))], { color: colour, width: 2.8 });
+        view.dot(up(s.from), 3.2, colour, PAPER);
+      });
+      // A push, with a head that stays readable when short and ends exactly on its target.
+      const pushArrow = (from, push, alpha, width, short = 0) => {
+        const a = view.project(up(from)), b = view.project(up(plus(from, push))); if (!a || !b || alpha < 0.02) return;
+        const l = Math.hypot(b.x - a.x, b.y - a.y); if (l < 3) return;
+        const ux = (b.x - a.x) / l, uy = (b.y - a.y) / l, x = b.x - ux * short, y = b.y - uy * short, h = Math.min(12, l * 0.5), w = h * 0.55;
+        ctx.strokeStyle = ctx.fillStyle = rgba(C.plum, alpha); ctx.lineWidth = width; ctx.lineCap = "butt";
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(x - ux * h * 0.8, y - uy * h * 0.8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - ux * h - uy * w, y - uy * h + ux * w); ctx.lineTo(x - ux * h + uy * w, y - uy * h - ux * w); ctx.fill(); ctx.lineCap = "round";
+      };
+      if (scene === 1) faded(ctx, live, () => {
+        // Each step: turn, feel the push, coast on as before, carry the push to the end of that, fly there.
+        const building = n < STEPS, s = right[Math.min(n, STEPS - 1)], first = n === 0, feel = soft(clamp((t - 0.06) / 0.14)), coast = first ? 1 : soft(clamp((t - 0.26) / 0.16)), slide = first ? 1 : soft(clamp((t - 0.46) / 0.18)), travel = soft(clamp((t - 0.72) / 0.22));
+        const on = { push: linked("push", building && (t < 0.26 || t >= 0.44 && t < 0.7) ? 1 : 0), keep: linked("keep", building && !first && t >= 0.26 && t < 0.44 ? 1 : 0) };
+        chain(right, C.ink, travel); right.forEach((q, i) => { if (i < n) pushArrow(q.from, q.push, 0.42, 2.2); });
+        const end = follow(right, travel, soft(clamp(t / 0.12))), mid = plus(s.from, s.carry), next = plus(mid, s.push), fade = 1 - clamp((t - 0.86) / 0.1);
+        if (building) {
+          if (!first && coast > 0.01) view.line([up(s.from), up(plus(s.from, s.carry.map((v) => v * coast)))], { color: rgba(C.soft, 0.85 * fade), width: 1.6 + on.keep, dash: [5, 4] });
+          if (slide > 0.9) view.dot(up(next), 5.5, rgba(C.ink, 0), rgba(C.ink, fade));
+        }
+        faded(ctx, live * (building ? 0.5 : 1), () => drone(end.q, end.face, 1));
+        if (building) {
+          const tail = plus(s.from, s.carry.map((v) => v * slide));
+          pushArrow(tail, s.push.map((v) => v * feel), fade, 4 + on.push, slide > 0.9 ? 5 : 0);
+          text(up(plus(tail, s.push)), first ? "push" : slide > 0.5 ? "+ push" : "push", { color: C.plum, weight: 600, align: "center", dy: -16, alpha: live * feel * fade });
+          if (!first) text(up(plus(s.from, s.carry.map((v) => v * 0.6))), "keep going", { color: C.soft, align: "center", dy: 24, alpha: live * coast * fade });
+        }
+        text(up(right[0].from), "start", { color: C.soft, align: "center", dy: phone ? 20 : 34, dx: -18, alpha: live });
+        text(up(end.q), "you are here", { weight: 600, align: "center", dy: -44, alpha: live * (building ? 0 : 1) });
+      });
+      if (scene === 2) faded(ctx, live, () => {
+        const off = linked("wrong", u < STEPS ? 1 : 0), gap = linked("gap", u >= STEPS ? 1 : 0), travel = soft(clamp((t - 0.35) / 0.5)), turned = soft(clamp(t / 0.3)), a = follow(right, travel, turned), b = follow(wrong, travel, turned);
+        chain(right, rgba(C.ink, 0.75), travel);
+        right.forEach((s, i) => { if (i < n) view.line([up(tipOf(s)), up(tipOf(wrong[i]))], { color: rgba(C.alert, 0.75), width: 1.6 + 1.4 * gap, dash: [3, 3] }); });
+        chain(wrong, C.alert, travel);
+        faded(ctx, live, () => drone(a.q, a.face, 1.1)); faded(ctx, live * (0.6 + 0.2 * off), () => drone(b.q, b.face, 1.1));
+        text(up(right[0].from), "start", { color: C.soft, align: "center", dy: 22, alpha: live });
+        text(up(a.q), "where it is", { weight: 600, align: "center", dy: -44, alpha: live * (n === STEPS ? 1 : 0) }); text(up(b.q), "where it thinks it is", { color: C.alert, weight: 600, align: "center", dy: 50, alpha: live * (n === STEPS ? 1 : 0) });
+        // The gap after each step, side by side.
+        const w = phone ? 12 : 20, tall = phone ? 54 : 92, x = phone ? view.w - STEPS * (w + 5) - 18 : view.w * 0.8, y = view.h - (phone ? 34 : 78);
+        ctx.font = `400 12px ${S.SANS}`; ctx.textAlign = "left"; ctx.fillStyle = C.soft; ctx.fillText(phone ? "gap per step" : "gap after each step", x, y + 18);
+        ctx.strokeStyle = C.faint; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + STEPS * (w + 5) - 5, y); ctx.stroke();
+        gaps.forEach((g, i) => { const v = (i < n ? 1 : i === n ? travel : 0) * g / gaps[STEPS - 1] * tall; ctx.fillStyle = rgba(C.alert, 0.6 + 0.3 * gap); ctx.fillRect(x + i * (w + 5), y - v, w, v); });
+      });
+    });
+  }
+
+  // ---- Dead reckoning on a recorded flight, the camera, and what is left ----
   const drift = document.getElementById("drift"), START = data.meta.start;
   if (drift) {
     const truth = runs.cases.straight.map((f) => f[1].slice(0, 3)), fused = runs.cases.straight.map((f) => f[2].slice(0, 3)), alone = data.coast.path;
@@ -49,9 +147,9 @@
     }
     let part = -1, began = 0;
     const track = {
-      frame: key([[0, 4], [0.14, 34], [0.17, 34], [0.3, SPLIT], [0.68, SPLIT], [0.83, END]]),
+      frame: key([[0, 4], [0.28, SPLIT], [0.68, SPLIT], [0.83, END]]),
       azim: key([[0, -128], [0.3, -112], [0.5, -104], [0.68, -112], [0.84, -104], [1, -100]]), elev: key([[0, 20], [0.3, 30], [0.6, 34], [0.84, 30]]),
-      dist: key([[0, 8], [0.14, 10], [0.3, 12.5], [0.5, 14], [0.66, 12], [0.84, 26]]), along: key([[0.68, 0], [0.84, 1]])
+      dist: key([[0, 8], [0.1, 10], [0.28, 12.5], [0.5, 14], [0.66, 12], [0.84, 26]]), along: key([[0.68, 0], [0.84, 1]])
     };
     K.createStage(drift, (stage, p, clock) => {
       const { view, ctx, text, linked } = stage, phone = stage.isPhone();
@@ -61,8 +159,8 @@
       const spent = still ? FLY : Math.max(0, clock - began), beat = spent % LOOP, loop = LAST * clamp(beat / FLY);
       const live = zone * (still ? 1 : clamp(beat / 220) * clamp((LOOP - beat) / 220)), guess = GUESSES[Math.floor(spent / LOOP) % GUESSES.length];
       const f = lerp(track.frame(p), loop, zone), here = at(truth, f);
-      const off = ramp(p, 0.17, 0.2) * (1 - ramp(p, 0.325, 0.345)), late = ramp(p, 0.69, 0.72), trying = zone * during(p, 0.455, 0.585, 0.015), fitting = zone * ramp(p, 0.585, 0.6);
-      const turn = linked("turn", during(p, 0.01, 0.07)), push = linked("push", during(p, 0.06, 0.14)), wrong = linked("alone", during(p, 0.2, 0.33)), real = linked("truth", during(p, 0.25, 0.33));
+      const off = ramp(p, 0.005, 0.03) * (1 - ramp(p, 0.325, 0.345)), late = ramp(p, 0.69, 0.72), trying = zone * during(p, 0.455, 0.585, 0.015), fitting = zone * ramp(p, 0.585, 0.6);
+      const wrong = linked("alone", during(p, 0.03, 0.2)), real = linked("truth", during(p, 0.16, 0.33));
       const sight = linked("sight", during(p, 0.345, 0.39)), shown = linked("picture", during(p, 0.38, 0.45)), many = linked("many", during(p, 0.46, 0.5)), rings = linked("rings", during(p, 0.5, 0.58)), fit = linked("fused", during(p, 0.6, 0.68)), belief = linked("belief", during(p, 0.74, 0.86)), idea = ramp(p, 0.87, 0.9);
       const turning = linked("turning", during(p, 0.89, 0.95)), sideways = linked("sideways", ramp(p, 0.94, 0.97));
       stage.camera({ azim: lerp(track.azim(p), -110, zone), elev: lerp(track.elev(p), 33, zone), dist: lerp(track.dist(p), phone ? 14 : 16, zone) * (phone ? 1.25 : 1), target: mix(mix([here[0] + 0.6, 0.4, 3.9], phone ? [7.2, 0, 2.6] : [5.6, 0, 2.6], zone), [18, 0, 2.6], track.along(p)), clock });
@@ -102,12 +200,9 @@
       if (late > 0.02) for (let n = 0; n <= f; n += 40) faded(ctx, late * (0.75 + 0.25 * belief) * (1 - 0.6 * idea), () => view.ellipsoid(fused[n], runs.cases.straight[n][3], runs.cases.straight[n][4], C.alert));
       if (late > 0.5) { const n = Math.round(f); view.ellipsoid(fused[n], runs.cases.straight[n][3], runs.cases.straight[n][4], C.alert); }
 
-      const pose = F.sample("straight", START + Math.min(f, END - 1) / 10).truth, body = (q) => S.bodyToWorld(pose, q);
+      const pose = F.sample("straight", START + Math.min(f, END - 1) / 10).truth;
       faded(ctx, lerp(1, live, zone), () => stage.drawModel(pose, lerp(1.6, 3, late), 0, { amount: 0 }, K.spinAt(clock)));
-      text(pose.p, "true path", { weight: 600, align: "center", dy: 40, alpha: ramp(p, 0.17, 0.2) * (1 - ramp(p, 0.33, 0.35)) });
-      if (turn > 0.02) view.line(Array.from({ length: 22 }, (_, i) => { const a = -2.2 + i / 21 * 4.4; return body([0.75 * Math.cos(a), 0.75 * Math.sin(a), 0.1]); }), { color: rgba(C.plum, turn), width: 2.4 });
-      if (push > 0.02) { view.arrow(body([0, 0, 0.12]), body([0, 0, 1.25]), rgba(C.plum, push), 2.6); text(body([0, 0, 1.25]), "push", { color: C.plum, weight: 600, dx: 8, alpha: push }); }
-      if (turn > 0.02) text(body([0.75, 0, 0.1]), "turning", { color: C.plum, weight: 600, dx: 10, dy: 16, alpha: turn });
+      text(pose.p, "true path", { weight: 600, align: "center", dy: 40, alpha: ramp(p, 0.005, 0.03) * (1 - ramp(p, 0.33, 0.35)) });
       // Two ways to fly that the next two steps explain.
       if (idea > 0.02) {
         const wave = Array.from({ length: 90 }, (_, i) => [2 + i / 89 * 31, 2.4 * Math.sin(i / 89 * Math.PI * 4), 4]);

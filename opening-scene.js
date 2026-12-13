@@ -25,6 +25,26 @@
   };
 
 
+  // The hook: both recorded flights replay on a loop, side by side, each leaving its 95% uncertainty
+  // behind as beads. The straight flight is moved sideways so the two can be told apart.
+  const FROM = 8, TO = 41, PLAY = 7500, REST = 3200, LANE = 6, BEAD = 35;
+  const PAIR = [["straight", C.alert, "flying straight"], [RUN, C.teal, "weaving"]];
+  function drawHook(stage, time, alpha, spin, done) {
+    const { view, ctx, text, drawModel } = stage;
+    PAIR.forEach(([run, colour, name]) => {
+      const now = F.sample(run, time), lane = ([x, y, z]) => [x, y + (run === "straight" ? LANE : 0), z], { i } = now;
+      K.faded(ctx, alpha, () => {
+        view.line(truth[run].slice(i).map(lane), { color: S.rgba(C.ink, 0.22), width: 1.1, dash: [4, 4] });
+        view.line([...truth[run].slice(0, i + 1), now.truth.p].map(lane), { color: C.ink, width: 1.8 });
+        for (let n = 0; n <= i; n += BEAD) { const f = runs.cases[run][n]; view.ellipsoid(lane(f[2].slice(0, 3)), f[3], f[4], colour); }
+        view.ellipsoid(lane(now.estimate.p), now.frame[3], now.frame[4], colour);
+      });
+      K.faded(ctx, alpha, () => drawModel({ p: lane(now.truth.p), R: now.truth.R }, 2.6, 0, { amount: 0 }, spin));
+      if (run === "straight" && i > 150) text(lane(truth[run][140]), "bubble: where it could be", { color: C.soft, align: "center", dy: stage.isPhone() ? -18 : -30, alpha: alpha * clamp((i - 150) / 20) * (stage.isPhone() ? 1 - clamp((i - 200) / 20) : 1) });
+      text(lane(now.truth.p), done > 0.02 ? `${name}: ${errorOf(now).toFixed(2)} m off` : name, { color: colour, weight: 600, align: "center", dy: run === "straight" ? -40 : 46, alpha });
+    });
+  }
+
   const paths = (runKey, column) => runs.cases[runKey].map((f) => f[column].slice(0, 3));
   const truth = { straight: paths("straight", 1), weave_3d: paths(RUN, 1) };
   const guess = { straight: paths("straight", 2), weave_3d: paths(RUN, 2) };
@@ -41,6 +61,8 @@
 
   function draw(stage, p, clock) {
     const { view, ctx, rig, text, drawModel } = stage;
+    const hook = 1 - clamp((p - 0.04) / 0.07), beat = clock % (PLAY + REST), played = still ? 1 : clamp(beat / PLAY);
+    const looped = lerp(FROM, TO, played), pulse = still ? 1 : clamp(beat / 250) * clamp((PLAY + REST - beat) / 250);
     const time = track.time(p), compare = track.compare(p), explode = track.explode(p), imu = track.imu(p), camera = track.camera(p);
     const now = F.sample(RUN, time), other = F.sample("straight", time);
     const phone = stage.isPhone();
@@ -48,19 +70,20 @@
     const drone = add(now.truth.p, turn(now.truth.R, [0.07 * explode, 0, 0.12 * explode]));
     const between = [(now.truth.p[0] + other.truth.p[0]) / 2 - 2.2, 0, 4];
     stage.camera({
-      azim: track.azim(p), elev: track.elev(p), clock,
-      dist: Math.exp(track.logDist(p)) * (phone ? lerp(1.25, 0.85, track.onDrone(p) * (1 - compare)) : 1),
-      target: [0, 1, 2].map((i) => lerp(lerp([17, 0, 2.6][i], drone[i], track.onDrone(p)), between[i], compare))
+      azim: lerp(track.azim(p), -84, hook), elev: lerp(track.elev(p), 58, hook), clock,
+      dist: lerp(Math.exp(track.logDist(p)), phone ? 27 : 29, hook) * (phone ? lerp(1.25, 0.85, track.onDrone(p) * (1 - compare)) : 1),
+      target: [0, 1, 2].map((i) => lerp(lerp(lerp([17, 0, 2.6][i], (phone ? [15, 3, 2] : [15.2, -0.6, 1])[i], hook), drone[i], track.onDrone(p)), between[i], compare))
     });
     const near = clamp((10 - rig.dist) / 7), far = 1 - near * 0.75;
     view.grid({ x: [0, 36, 4], y: [-8, 8, 4] });
-    view.cloud(experiment.landmarks, `rgba(118, 123, 126, ${0.36 * far})`, 1.7);
+    view.cloud(experiment.landmarks, `rgba(118, 123, 126, ${0.36 * far * (1 - 0.45 * hook)})`, 1.7);
     // Pointing at a row in the comparison quietens the other run.
     const quiet = (id) => 1 - 0.75 * compare * stage.linked(id);
-    K.faded(ctx, quiet("straight"), () => drawRun(view, RUN, now, 1, compare));
+    K.faded(ctx, quiet("straight") * (1 - hook), () => drawRun(view, RUN, now, 1, compare));
     if (compare > 0.02) K.faded(ctx, quiet("weave"), () => drawRun(view, "straight", other, compare, compare));
 
     const scale = track.modelScale(p), spin = still ? 0.6 : clock / 1000 * 5 * (1 - explode * 0.93);
+    if (hook > 0.02) drawHook(stage, looped, hook * pulse, still ? 0.6 : clock / 200, played >= 1 ? 1 : 0);
     const open = track.names(p), onImu = Math.max(imu, stage.linked("imu", Math.max(imu, track.sayImu(p))) * 0.8 * Math.max(open, imu));
     const onCamera = Math.max(camera, stage.linked("camera", Math.max(camera, track.sayCamera(p))) * 0.8 * Math.max(open, camera));
     const focus = onImu > onCamera ? { id: "imu", amount: onImu } : { id: "camera", amount: onCamera };
@@ -81,7 +104,7 @@
     const lens = add(add([0.142, 0, 0.018], parts[3].away, explode), [0, 0, 0]);
     const eyePose = { p: S.bodyToWorld(now.truth, lens), R: now.truth.R };
     const feature = experiment.motions[RUN].features[now.n].find((f) => f[0] === LANDMARK);
-    const shown = model();
+    let shown; if (hook < 0.98) { ctx.save(); ctx.globalAlpha = 1 - hook; shown = model(); ctx.restore(); }
     if (camera > 0.02 && feature) {
       ctx.save(); ctx.globalAlpha = camera;
       view.frustum(eyePose, 0.42);
