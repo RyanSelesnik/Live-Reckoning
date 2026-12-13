@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Live Reckoning: scroll opening prototype</title>
+    <link rel="stylesheet" href="styles.css?v=20261213-sketchbook-17">
+    <style>
+      html { scroll-behavior: auto; }
+      body { padding: 0; }
+      .opening { position: relative; height: 620vh; }
+      .opening-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+      .opening-stage .scene-viewport { position: absolute; inset: 0; }
+      .opening-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+      .opening-stage .scene-hud { display: none; }
+      .opening-captions { position: absolute; inset: 0; pointer-events: none; }
+      .opening-captions::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 48vw; background: linear-gradient(90deg, rgba(250, 249, 246, 0.96) 62%, rgba(250, 249, 246, 0)); }
+      .opening-captions > div { position: absolute; left: clamp(26px, 6vw, 96px); top: 50%; width: min(370px, 34vw); }
+      .opening-captions > div > div { transform: translateY(-50%); }
+      .opening-captions a { pointer-events: auto; }
+      .opening h1 { margin: 0; font: 600 clamp(2.2rem, 4vw, 3.1rem)/1.08 var(--serif); letter-spacing: -0.025em; }
+      .opening h2 { margin: 0 0 12px; font: 600 clamp(1.45rem, 2.3vw, 1.95rem)/1.2 var(--serif); letter-spacing: -0.015em; }
+      .opening p { margin: 0 0 12px; color: var(--muted); font: 400 1.05rem/1.5 var(--serif); }
+      .opening .subtitle { margin: 6px 0 22px; color: var(--ink); font-size: 1.2rem; font-style: italic; }
+      .opening .result { color: var(--ink); font-size: 1.3rem; line-height: 1.4; }
+      .opening .result strong { color: var(--blue); }
+      .opening .small { font: 400 0.8rem/1.45 var(--sans); }
+      .opening-skip { position: absolute; right: 24px; bottom: 20px; z-index: 2; padding: 4px 8px; background: rgba(250, 249, 246, 0.85); color: var(--muted); font: 400 0.8rem/1.4 var(--sans); }
+      .meter { display: grid; grid-template-columns: 5.2rem 1fr 3.4rem; gap: 10px; align-items: center; margin: 8px 0; font: 400 0.85rem/1.3 var(--sans); }
+      .meter span { height: 8px; background: var(--hairline); }
+      .meter i { display: block; height: 100%; background: var(--muted); }
+      .meter[data-meter="weave"] i { background: var(--blue); }
+      .meter b { font: 500 0.82rem/1 var(--mono); text-align: right; }
+      .opening-next { width: min(1120px, calc(100% - 52px)); margin: 60px auto 90px; padding-top: 28px; border-top: 1px solid var(--hairline); }
+      @media (max-width: 780px) {
+        .opening-captions::before { display: none; }
+        .opening { height: 520vh; }
+        .opening-stage canvas { height: 62%; }
+        .opening-captions > div { top: auto; bottom: 52px; left: 22px; right: 22px; width: auto; padding: 12px 0 0; background: linear-gradient(rgba(250, 249, 246, 0), rgba(250, 249, 246, 0.94) 14%); }
+        .opening-captions > div > div { transform: none; }
+        .opening .subtitle { margin-bottom: 12px; }
+        .opening .result { font-size: 1.12rem; }
+        .opening p { font-size: 1rem; }
+      }
+    </style>
+    <script src="motion-data.js" defer></script>
+    <script src="chase-data.js" defer></script>
+    <script src="scene3d.js?v=20261213-sketchbook-17" defer></script>
+    <script src="flight-scene.js?v=20261213-sketchbook-17" defer></script>
+    <script src="opening-prototype.js?v=3" defer></script>
+  </head>
+  <body>
+    <main>
+      <section class="opening" id="opening" aria-label="Scroll-driven introduction">
+        <div class="opening-stage">
+          <div><canvas id="opening-canvas" aria-label="3D scene: a simulated quadrotor flying through a landmark map, its sensors, and two runs compared"></canvas></div>
+          <div class="opening-captions">
+            <div data-from="0" data-to="0.13"><div>
+              <h1>Live Reckoning</h1>
+              <p class="subtitle">Moving to Observe, Observing to be Sure</p>
+              <p class="result"><strong>72.8% lower mean position error</strong> when a simulated quadrotor oscillates sideways instead of flying straight.</p>
+              <p class="small">0.6712 m → 0.1826 m, 20 paired OpenVINS runs · Ryan Selesnik, Imperial College London, 2026</p>
+            </div></div>
+            <div data-from="0.17" data-to="0.33"><div>
+              <h2>Where am I?</h2>
+              <p>This quadrotor has no GPS. It has to work out its position from what it carries.</p>
+            </div></div>
+            <div data-from="0.35" data-to="0.475"><div>
+              <h2>Two sensors do the work</h2>
+              <p>One IMU and one camera. Each is missing something the other can supply.</p>
+              <p class="small">Illustrative model, not flight hardware.</p>
+            </div></div>
+            <div data-from="0.49" data-to="0.6"><div>
+              <h2>The IMU feels force, not position</h2>
+              <p>Position comes from adding these readings up twice, so small errors grow into drift.</p>
+              <p class="small">Purple: the force at this moment of the recorded run, without sensor noise.</p>
+            </div></div>
+            <div data-from="0.615" data-to="0.745"><div>
+              <h2>The camera sees direction, not distance</h2>
+              <p>One pixel fixes a ray. The landmark could sit anywhere along it, until the quadrotor moves sideways and looks again.</p>
+            </div></div>
+            <div data-from="0.77" data-to="1"><div>
+              <h2>So the path matters</h2>
+              <p>Same estimator, same world, same seed. Only the motion differs.</p>
+              <div class="meter" data-meter="straight">straight <span><i></i></span><b></b></div>
+              <div class="meter" data-meter="weave">weaving <span><i></i></span><b></b></div>
+              <p class="small">Position error now, in one recorded pair. Orange is each run's own estimate.</p>
+            </div></div>
+          </div>
+          <a class="opening-skip" href="#after-opening">Skip intro ↓</a>
+        </div>
+      </section>
+      <section class="opening-next" id="after-opening">
+        <p>Prototype ends here. The page would continue with <a href="index.html#viewpoint">Step 01: Why sideways motion resolves depth</a>. Compare with the <a href="index.html">current opening</a>.</p>
+      </section>
+    </main>
+  </body>
+</html>
