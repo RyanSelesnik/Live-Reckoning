@@ -196,6 +196,7 @@
 
     const stage = { view, ctx, rig, camera, drawModel, text, linked, isPhone: () => canvas.clientWidth <= 780 };
     onScroll(section, (p, clock, step) => {
+      if (canvas.clientWidth < 50) return; // hidden or not laid out yet
       const settle = Math.exp(-Math.abs(step) * 40); user.azim *= settle; user.elev *= settle;
       draw(stage, p, clock);
     }, () => view.visible);

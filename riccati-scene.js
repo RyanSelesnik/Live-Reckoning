@@ -199,9 +199,7 @@
     const n = Math.min(STEPS - 1, Math.floor(tune)), ys = mix(schedule[n], schedule[n + 1], tune - n), run = rollout(ys);
     const step = Math.min(N, Math.floor(forward) + 1), part = forward - step + 1;
     const move = part >= 1 ? 1 : clamp(part / 0.45), squeeze = clamp((part - 0.5) / 0.4);
-    // The first step is slowed down: fly, then absorb Q.
-    const fly = step === 1 ? clamp(move / 0.5) : move, absorb = step === 1 ? clamp((move - 0.55) / 0.45) : move;
-    const here = phase === "forward" ? [...curve(ys, step - 1 + fly * fly * (3 - 2 * fly)), Z] : [...curve(ys, drift), Z];
+    const here = phase === "forward" ? [...curve(ys, step - 1 + move * move * (3 - 2 * move)), Z] : [...curve(ys, drift), Z];
     const rise = clamp((p - 0.845) / 0.025), wide = [phone ? 5.3 : 4.9, 0, (phone ? -0.6 : -0.9) - rise * (phone ? 2.2 : 1.1)];
     stage.camera({ azim: track.azim(p), elev: track.elev(p), dist: lerp(track.dist(p) * (phone ? 1.25 : 1), phone ? 2.7 : 3.7, close), target: mix(wide, [phase === "forward" ? here[0] : lerp(XS[1], 0, close), 0, 0.62], close), clock });
     view.grid({ x: [0, 11, 1], y: [-2, 2, 1] });
@@ -211,7 +209,7 @@
     // Emphasis shared by the caption words and the picture.
     const bump = (a, b) => clamp((p - a) / 0.015) * clamp((b - p) / 0.015);
     const on = {
-      q: stage.linked("q", Math.max(bump(0.05, 0.2), bump(0.27, 0.335))), sight: stage.linked("sight", bump(0.345, 0.385)), ellipse: stage.linked("ellipse", bump(0.385, 0.46)),
+      q: stage.linked("q", Math.max(bump(0.05, 0.2), bump(0.25, 0.335))), sight: stage.linked("sight", bump(0.345, 0.385)), ellipse: stage.linked("ellipse", bump(0.385, 0.46)),
       area: stage.linked("area", Math.max(bump(0.5, 0.585), bump(0.61, 0.725), bump(0.93, 1.02))), arrows: stage.linked("arrows", Math.max(bump(0.75, 0.845), bump(0.865, 0.93)))
     };
     const show = (at, P, colour, strength, dash) => {
@@ -246,23 +244,20 @@
       nodes = null;
       write("drift", `${matrix(grow(P0, k))}<i>+ Q =</i>${matrix(grow(P0, k + f), "is-warm")}`);
     } else if (phase === "forward") {
-      const k = step, prior = k === 1 ? P0 : run.steps[k - 1].after, now = run.steps[k], grown = mix(prior, now.before, absorb), enter = clamp((p - 0.225) / 0.02);
+      const k = step, prior = k === 1 ? P0 : run.steps[k - 1].after, now = run.steps[k], grown = mix(prior, now.before, move), enter = clamp((p - 0.225) / 0.02);
       for (let i = 1; i < k; i++) { show(point(i), run.steps[i].before, C.alert, 0.28, [4, 4]); show(point(i), run.steps[i].after, C.teal, 0.8); squares(point(i), run.steps[i].after, 1, 0.9); }
       drone = here; ghost = lerp(1, 0.12, unfold * close) * enter; algebra = enter;
       if (k === 1 && squeeze === 0) {
-        // Q is a disc of area πQ. Predicting adds exactly that area as an even ring, so the disc drains into it.
-        const r0 = eig(P0).r1, r1 = eig(grown).r1, left = Math.sqrt(Q * (1 - absorb)), gap = 0.75 * (1 - clamp(move / 0.5)) + 0.04;
+        // Uncertainty added while flying on the IMU alone, as a true-scale ring around the old belief.
+        const r0 = eig(P0).r1, r1 = eig(grown).r1;
         show(drone, P0, C.ink, enter);
-        if (absorb > 0) {
+        if (move > 0) {
           const ring = (r, way) => Array.from({ length: 65 }, (_, i) => [drone[0] + r * Math.cos(way * i / 32 * Math.PI), drone[1] + r * Math.sin(way * i / 32 * Math.PI), Z]);
           view.fill([...ring(r1, 1), ...ring(r0, -1)], S.rgba(C.alert, 0.9));
-          const push = 0.16 * Math.sin(Math.PI * absorb);
+          const push = 0.16 * Math.sin(Math.PI * move);
           if (push > 0.03) for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 6 * Math.PI, d = (r) => [drone[0] + Math.cos(a) * r, drone[1] + Math.sin(a) * r, Z]; view.arrow(d(r1 + 0.03), d(r1 + 0.03 + push), C.alert, 1.5); }
         }
-        if (left > 0.015) {
-          const q = r0 + gap + left, at = [drone[0] + q * 0.8, drone[1] + q * 0.6], disc = ellipse(at, [left * left, 0, left * left]);
-          view.fill(disc, S.rgba(C.alert, 0.9 * enter)); text([...at, Z], "Q", { color: C.alert, weight: 700, dx: 16, dy: -12, alpha: enter * clamp(left * 14 - 0.6) });
-        }
+        text([drone[0] + r1 * 0.6, drone[1] + r1 * 0.8, Z], "+Q: IMU noise", { color: C.alert, weight: 600, dx: 22, dy: -30, leader: true, alpha: enter * clamp(move * 5 - 0.5) });
       }
       if (squeeze > 0) {
         show(drone, now.before, C.alert, 0.5, [4, 4]);
@@ -279,13 +274,13 @@
       squares(drone, belief, unfold * (k === 1 ? 1 : squeeze), 1, close > 0.6);
       nodes.forEach((node, i) => {
         if (!i) return; const j = Math.ceil(i / 2), looked = i % 2 === 0; node.P = looked ? run.steps[j].after : run.steps[j].before;
-        node.on = j < k ? 1 : j > k ? 0 : looked ? squeeze : absorb; node.now = j === k && (looked ? squeeze > 0 : squeeze === 0);
+        node.on = j < k ? 1 : j > k ? 0 : looked ? squeeze : move; node.now = j === k && (looked ? squeeze > 0 : squeeze === 0);
       });
-      pieces = k === 1 && absorb === 0 ? nested(0, 0) : nested(k, squeeze > 0 ? 1 : 0);
+      pieces = k === 1 && move === 0 ? nested(0, 0) : nested(k, squeeze > 0 ? 1 : 0);
       const e = eig(belief), done = run.steps.slice(1, k + 1).filter((q, i) => i < k - 1 || squeeze === 1);
       if (unfold > 0.02 && p < 0.59) pieces = [["tr P₁⁺  =  ", C.soft], ["a² + b²", C.blue, true], ["  =  area of both squares  =  ", C.soft], [`${(e.r1 ** 2 + e.r2 ** 2).toFixed(3)} m²`, C.blue, true]];
       else if (done.length === N) pieces = [["J  =  ", C.soft], ...done.flatMap((q, i) => [[i ? " + " : "", C.soft], [`tr P${SUB[i + 1]}`, C.blue, true]]), ["  =  all the blue area  =  ", C.soft], [`${run.J.toFixed(2)} m²`, C.blue, true]];
-      write("predict", `${matrix(P0)}<i>+ Q =</i>${matrix(k > 1 || squeeze ? run.steps[1].before : grown, "is-warm")}`);
+      write("predict", `${matrix(P0)}<i>+ Q =</i>${matrix(run.steps[1].before, "is-warm")}`);
       write("look", `${matrix(run.steps[1].before, "is-warm")}<i>look →</i>${matrix(k > 1 ? run.steps[1].after : mix(run.steps[1].before, run.steps[1].after, squeeze), "is-cool")}`);
       write("trace", `${matrix(run.steps[1].after, "is-trace")}<i>diagonal sum = ${(run.steps[1].after[0] + run.steps[1].after[2]).toFixed(3)} m²</i>`);
       write("sum", `J = ${done.reduce((t, q) => t + q.after[0] + q.after[2], 0).toFixed(2)} m² <small>after ${done.length} ${done.length === 1 ? "look" : "looks"}</small>`);
