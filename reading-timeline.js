@@ -4,7 +4,7 @@
   "use strict";
   const board = document.getElementById("reading-timeline"), K = window.StoryKit;
   if (!board || !K) return;
-  const still = K.still, clamp = K.clamp, details = document.getElementById("details");
+  const still = K.still, clamp = K.clamp, details = document.getElementById("details"), cue = document.getElementById("scroll-cue");
   const frames = [...board.querySelectorAll("nav a")].map((link) => {
     const ticks = link.querySelector(".board-ticks"), steps = [];
     link.dataset.sections.split(" ").forEach((id) => {
@@ -20,6 +20,7 @@
   let waiting = false;
   function update() {
     waiting = false;
+    if (cue) cue.style.setProperty("--cue", clamp(1 - scrollY / (innerHeight * 0.12)).toFixed(3));
     const y = scrollY, dock = innerWidth <= 780 ? 1 : clamp(y / (innerHeight * 0.55));
     board.style.setProperty("--dock", (dock * dock * (3 - 2 * dock)).toFixed(4)); board.classList.toggle("is-docked", dock > 0.95);
     const starts = [...all.map(startOf), topOf(details)];

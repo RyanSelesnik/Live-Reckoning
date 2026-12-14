@@ -27,8 +27,25 @@
 
   // The hook: both recorded flights replay on a loop, side by side, each leaving its 95% uncertainty
   // behind as beads. The straight flight is moved sideways so the two can be told apart.
-  const FROM = 8, TO = 41, PLAY = 7500, REST = 3200, LANE = 6, BEAD = 35;
+  const FROM = 8, TO = 41, PLAY = 7500, REST = 3200, LANE = 6, BEAD = 35, PICK = 210;
   const PAIR = [["straight", C.alert, "flying straight"], [RUN, C.teal, "weaving"]];
+  // Light up one oval and tie the words to it. The outline is the ellipsoid's silhouette on screen.
+  function explainOval(stage, lane, f, colour, alpha) {
+    if (alpha < 0.02) return;
+    const { view, ctx, text } = stage, p = lane(f[2].slice(0, 3)), o = view.project(p); if (!o) return;
+    let xx = 0, xy = 0, yy = 0;
+    for (let k = 0; k < 3; k++) {
+      const q = view.project(p.map((v, m) => v + f[4][k + 3 * m] * f[3][k])); if (!q) return;
+      const x = q.x - o.x, y = q.y - o.y; xx += x * x; xy += x * y; yy += y * y;
+    }
+    const mid = (xx + yy) / 2, d = Math.hypot((xx - yy) / 2, xy), up = stage.isPhone() ? 62 : 82, top = Math.sqrt(yy) + 3;
+    K.faded(ctx, alpha, () => {
+      ctx.beginPath(); ctx.ellipse(o.x, o.y, Math.sqrt(mid + d) + 2, Math.sqrt(Math.max(0, mid - d)) + 2, Math.atan2(2 * xy, xx - yy) / 2, 0, Math.PI * 2);
+      ctx.fillStyle = S.rgba(colour, 0.3); ctx.fill(); ctx.strokeStyle = colour; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(o.x, o.y - top); ctx.lineTo(o.x, o.y - up + 7); ctx.lineWidth = 1.2; ctx.stroke();
+    });
+    text(p, "bigger oval = less sure where it is", { color: C.ink, align: "center", dy: -up, alpha });
+  }
   function drawHook(stage, time, alpha, spin, done) {
     const { view, ctx, text, drawModel } = stage;
     PAIR.forEach(([run, colour, name]) => {
@@ -40,7 +57,8 @@
         view.ellipsoid(lane(now.estimate.p), now.frame[3], now.frame[4], colour);
       });
       K.faded(ctx, alpha, () => drawModel({ p: lane(now.truth.p), R: now.truth.R }, 2.6, 0, { amount: 0 }, spin));
-      if (run === "straight" && i > 150) text(lane(truth[run][140]), "bubble: where it could be", { color: C.soft, align: "center", dy: stage.isPhone() ? -18 : -30, alpha: alpha * clamp((i - 150) / 20) * (stage.isPhone() ? 1 - clamp((i - 200) / 20) : 1) });
+      const pick = stage.isPhone() ? PICK - 2 * BEAD : PICK;
+      if (run === "straight") explainOval(stage, lane, runs.cases[run][pick], colour, alpha * clamp((i - pick - 25) / 18));
       text(lane(now.truth.p), done > 0.02 ? `${name}: ${errorOf(now).toFixed(2)} m off` : name, { color: colour, weight: 600, align: "center", dy: run === "straight" ? -40 : 46, alpha });
     });
   }
