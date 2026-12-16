@@ -65,7 +65,7 @@
   // The Pareto chart, drawn flat over the scene: error against effort for every question asked so far.
   function chart(stage, n, { alpha = 1, chosen = null, knee = 0, rings = true, sobol = false } = {}) {
     const { ctx, view } = stage, phone = stage.isPhone(), W = view.w, H = view.h;
-    const box = phone ? { x: 30, y: 46, w: W - 48, h: H * 0.26 } : { x: W * 0.6, y: H * 0.64, w: Math.min(W * 0.33, 440), h: H * 0.24 };
+    const box = phone ? { x: 34, y: 84, w: W - 56, h: H * 0.2 } : { x: W * 0.6, y: H * 0.64, w: Math.min(W * 0.33, 440), h: H * 0.24 };
     panelBox = box;
     const lx = (ja) => Math.log10(ja + 0.03), L0 = lx(0), L1 = lx(25), TOP = 25;
     const X = (ja) => box.x + (lx(ja) - L0) / (L1 - L0) * box.w, Y = (ate) => box.y + box.h - Math.min(ate, TOP) / TOP * box.h;
@@ -156,15 +156,15 @@
       const said = guessAt(A, next.ja), landed = drop > 0.98;
       text([hx(next.ja), 0, top], `answer ${shown + 1}`, { color: AMBER, weight: 600, align: "center", dy: -10, alpha });
       if (landed) text([hx(next.ja), 0, hz(next.ate)], `${next.ate.toFixed(1)} cm (guessed ${said.toFixed(0)})`, { color: AMBER, weight: 600, dx: 10, dy: 4, alpha });
-      text([HW, FLOOR, 0], `its flight · effort ${next.ja.toFixed(2)}`, { color: C.teal, weight: 600, dx: 10, dy: 4, alpha });
+      text([HW, FLOOR, 0], stage.isPhone() ? `effort ${next.ja.toFixed(2)}` : `its flight · effort ${next.ja.toFixed(2)}`, { color: C.teal, weight: 600, dx: 10, dy: 4, alpha });
     }
     text([0, FLOOR - 1.6, 0], `${shown} answers so far`, { color: C.ink, weight: 600, dy: 22, alpha });
-    text([HW, FLOOR - 1.6, 0], "flight seen from above, sideways ×1.6 · a bead every 1.4 s", { color: C.soft, align: "right", dy: 22, alpha });
+    if (!stage.isPhone()) text([HW, FLOOR - 1.6, 0], "flight seen from above, sideways ×1.6 · a bead every 1.4 s", { color: C.soft, align: "right", dy: 22, alpha });
   }
 
   const views = [
-    { azim: -90, elev: 30, dist: 17, target: [6, -1.6, 1.8], phone: { dist: 23, target: [6, -1.6, 3.4] } },
-    { azim: -98, elev: 34, dist: 29, target: [15, 0, 1], phone: { dist: 34, target: [14, 0, 0] } }
+    { azim: -90, elev: 30, dist: 17, target: [6, -1.6, 1.8], phone: { dist: 15.5, target: [6, -2, 2.2] } },
+    { azim: -98, elev: 34, dist: 29, target: [15, 0, 1], phone: { dist: 25, target: [14, 0, 4.5] } }
   ];
 
   let shown = -1, since = 0;

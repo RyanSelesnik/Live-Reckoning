@@ -4638,6 +4638,8 @@ input.sr-only { left: 0; width: 1px; min-width: 0; }
   .scroll-scene .subtitle { margin-bottom: 12px; }
   .scroll-scene .result { font-size: 1.12rem; }
   .scroll-scene p { font-size: 1rem; }
+  /* The epilogue's captions are long: on phones keep the heading and the main point only. */
+  #black-box .scroll-captions p.small, #black-box [data-from="0"] h2 + p, #black-box [data-from="0.52"] p:nth-of-type(2) { display: none; }
 }
 
 /* 18. Linked mathematics, and the fold-out details at the end */
