@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Live Reckoning: Moving to Observe, Observing to be Sure. An MSc thesis on motion-dependent visual-inertial estimation and estimation-aware quadrotor trajectory planning.">
+    <meta name="author" content="Ryan Selesnik">
+    <meta name="theme-color" content="#faf9f6">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Live Reckoning: Moving to Observe, Observing to be Sure">
+    <meta property="og:description" content="Towards estimation-aware trajectory planning for visual-inertial navigation.">
+    <meta name="twitter:card" content="summary">
+    <title>Live Reckoning in one minute</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css" integrity="sha384-JctiRyLzXCrSoOOzFlSoWLdyzQl7OrrRnhyeBmzB6ZWtcjccUyc8lCQJqIbs3uQX" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css?v=20261213-storyboard-25">
+      <script src="motion-data.js" defer></script>
+    <script src="chase-data.js" defer></script>
+    <script src="optimization-data.js?v=20260913-formulation-2" defer></script>
+    <script src="monte-carlo-data.js?v=20260913-formulation-2" defer></script>
+    <script src="scene3d.js?v=20261213-storyboard-25" defer></script>
+    <script src="flight-scene.js?v=20261213-storyboard-25" defer></script>
+    <script src="story-kit.js?v=20261213-storyboard-25" defer></script>
+    <script src="summary-scene.js?v=summary-7" defer></script>
+  </head>
+  <body>
+    <main id="top">
+      <section class="scroll-scene" id="summary" aria-label="Live Reckoning in five pictures" style="--screens: 5">
+        <div class="scroll-stage">
+          <div class="scroll-canvas"><canvas aria-label="3D scene: recorded and planned quadrotor flights with their uncertainty"></canvas></div>
+          <div class="scroll-captions">
+            <div data-from="0" data-to="0.16"><div>
+              <p class="summary-tag">Live Reckoning · the short version</p>
+              <h1>Fly <span class="c-alert">straight</span> and you lose track. <span class="c-teal">Weave</span> and you hold on.</h1>
+              <p>A drone with no GPS, two recorded flights, same everything except the path. Ovals show how unsure it is of its position.</p>
+              <p class="small">Over 20 paired flights in simulation: 72.8% lower mean position error.</p>
+            </div></div>
+            <div data-from="0.2" data-to="0.36"><div>
+              <p class="summary-tag">1 / 4 · Why straight fails</p>
+              <h2>Small errors add up</h2>
+              <p>It works out its position by adding up what its motion sensor feels. Each reading is a little wrong, so <b class="c-alert">where it thinks it is</b> drifts further and further from where it is.</p>
+            </div></div>
+            <div data-from="0.42" data-to="0.58"><div>
+              <p class="summary-tag">2 / 4 · Why weaving helps</p>
+              <h2>A second look fixes it</h2>
+              <p>Its camera sees which way a landmark is, not how far: one look gives only a line. Move sideways, <b class="c-amber">look again</b>, and the two lines cross at one spot. That fixes the drone’s position too.</p>
+            </div></div>
+            <div data-from="0.64" data-to="0.8"><div>
+              <p class="summary-tag">3 / 4 · The idea</p>
+              <h2>So plan the path for seeing</h2>
+              <p>That weave was picked by hand. The planner finds paths like it on its own: before flying, it forecasts how sure the drone will be on each path, and picks one with a small detour that keeps a landmark in view.</p>
+              <p class="result">Forecast: <span class="live" data-live="saved"></span> less uncertainty than the <b class="c-alert">shortest path</b>.</p>
+            </div></div>
+            <div data-from="0.85" data-to="1"><div>
+              <p class="summary-tag">4 / 4 · Does it hold?</p>
+              <h2>Fly it 200 times</h2>
+              <p>200 simulated flights of each path. At the goal the <b class="c-alert">shortest path</b> is off by 0.97 m, the <b class="c-teal">planned path</b> by 0.14 m. Both land close to their forecasts (dashed).</p>
+              <p class="summary-cta"><a href="index.html">Read the full story →</a></p>
+            </div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
